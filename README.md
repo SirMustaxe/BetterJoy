@@ -17,7 +17,17 @@ Fork of [Davidobot/BetterJoy](https://github.com/Davidobot/BetterJoy), based on 
   (Win+G, Alt+Tab, screenshots, media, volume).
 - **Conflicts**: optional automatic HidHide cloaking of the physical controller; detection of Steam, DS4Windows, reWASD, x360ce…
 - **UI**: light/dark theme, start with Windows (tray), tilt indicator, LED tester and battery runtime estimate.
-- **Tests**: dependency-free suite in `src/Tests` (`src\build.ps1 -Test`).
+  Portuguese/English throughout, following the Windows language.
+- **Notifications**: low/critical battery (with a short rumble on the controller), fully charged,
+  controller connected/disconnected/paired, conflicting apps, profile switches — each can be turned off.
+- **Sync-mode detection**: a nearby controller in pairing mode is offered for pairing automatically.
+- **PlayStation & Xbox**: DualSense and DualShock 4 over USB/Bluetooth (gyro to emulators via DSU,
+  battery, PS/Create actions, optional virtual Xbox pad); Xbox controllers are monitored through XInput
+  for battery alerts (no second virtual pad).
+- **Backup**: export/import every setting, profile and calibration as one `.bjbackup` file.
+- **Diagnostics**: problems that used to be ignored (broken profile JSON, unwritable settings, ViGEm
+  failures) are reported in the log and the main window.
+- **Tests**: dependency-free suite in `src/Tests` (55 tests, `src\build.ps1 -Test`).
 
 **Build** (Windows, .NET 8 SDK; the Windows 10/11 SDK is needed for the pairing helper):
 
