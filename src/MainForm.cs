@@ -419,6 +419,11 @@ public partial class MainForm : Form
             }
         };
 
+        var btnBackup = new Button { Text = "Cópia de segurança ▾", Location = new Point(128, 464), Size = new Size(140, 24), UseVisualStyleBackColor = true };
+        ContextMenuStrip backupMenu = BuildBackupMenu();
+        btnBackup.Click += (_, _) => backupMenu.Show(btnBackup, new Point(0, btnBackup.Height));
+        btnTip.SetToolTip(btnBackup, "Guardar ou restaurar todas as definições, perfis e calibrações num só ficheiro.");
+
         var btnNotifications = new Button { Text = "Notificações ▾", Location = new Point(12, 464), Size = new Size(110, 24), UseVisualStyleBackColor = true };
         ContextMenuStrip notificationsMenu = BuildNotificationsMenu();
         btnNotifications.Click += (_, _) => notificationsMenu.Show(btnNotifications, new Point(0, btnNotifications.Height));
@@ -549,7 +554,7 @@ public partial class MainForm : Form
         {
             statusBar, profileBox, conCntrls, btn_bluetooth, AutoCalibrate, btn_reassign_open,
             btn_open3rdP, btn_hidhide, btn_powerOffAll, console, passiveScanBox, startInTrayBox,
-            _autoProfilesBox, _autoHideBox, _startWithWindowsBox, btnNotifications, lblTheme, cmbTheme, lblInact, _cmbInactivity, btn_clearLog, foldLbl, rightPanel
+            _autoProfilesBox, _autoHideBox, _startWithWindowsBox, btnNotifications, btnBackup, lblTheme, cmbTheme, lblInact, _cmbInactivity, btn_clearLog, foldLbl, rightPanel
         });
 
         Padding = new Padding(0, 0, 8, 8);

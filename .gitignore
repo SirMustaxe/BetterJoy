@@ -35,3 +35,6 @@ dist/
 /backup_v7.1/
 .remember/
 .claude/
+
+# Settings backups written next to the app
+*.bjbackup
