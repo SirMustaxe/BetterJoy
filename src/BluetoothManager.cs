@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -376,8 +376,9 @@ public static class BluetoothManager
                 return string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase);
             });
         }
-        catch
+        catch (Exception ex) when (ex is ExternalException or InvalidOperationException or ArgumentException)
         {
+            AppLog.Warn("Bluetooth", "Falha a listar dispositivos Bluetooth; a lista pode estar incompleta", ex);
         }
 
         return results;
@@ -789,7 +790,7 @@ exit 2";
             string stderr = proc.StandardError.ReadToEnd();
             if (!proc.WaitForExit(timeoutMs))
             {
-                try { proc.Kill(); } catch { }
+                try { proc.Kill(); } catch (InvalidOperationException) { /* already exited */ }
                 return "Timeout";
             }
             return string.IsNullOrWhiteSpace(stdout) ? CleanPowerShellError(stderr) : stdout;
@@ -875,8 +876,9 @@ exit 2";
         {
             Process.Start(new ProcessStartInfo("ms-settings:bluetooth") { UseShellExecute = true });
         }
-        catch
+        catch (System.ComponentModel.Win32Exception ex)
         {
+            AppLog.Warn("Bluetooth", "Não foi possível abrir as Definições de Bluetooth do Windows", ex);
         }
     }
 

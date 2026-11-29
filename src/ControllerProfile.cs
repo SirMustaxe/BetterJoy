@@ -210,9 +210,14 @@ public static class ProfileManager
                     if (string.IsNullOrWhiteSpace(p.Id)) p.Id = Path.GetFileNameWithoutExtension(file);
                     _profiles.Add(p);
                 }
+                else
+                {
+                    AppLog.Warn("Profiles", $"Perfil '{Path.GetFileName(file)}' ignorado: falta o campo \"Name\"");
+                }
             }
-            catch
+            catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)
             {
+                AppLog.Warn("Profiles", $"Perfil '{Path.GetFileName(file)}' ignorado: JSON inválido ou ficheiro ilegível", ex);
             }
         }
 
@@ -418,8 +423,9 @@ public static class ProfileManager
                 }
             }
         }
-        catch
+        catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)
         {
+            AppLog.Warn("Calibration", "'calibration.json' inválido: calibrações guardadas não foram carregadas", ex);
         }
     }
 }

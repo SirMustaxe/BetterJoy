@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
@@ -517,7 +517,11 @@ public class MainForm : Form
                 Close();
                 Environment.Exit(0);
             }
-            catch { }
+            catch (Exception ex)
+            {
+                AppLog.Error("Exit", ex);
+                Environment.Exit(1);
+            }
         };
         contextMenu.Items.AddRange(new ToolStripItem[] { powerOffTrayItem, new ToolStripSeparator(), exitItem });
 
@@ -933,6 +937,7 @@ public class MainForm : Form
                           " (clique no aviso na barra de estado).\r\n");
         }
 
+        AppLog.UiMessage += AppendTextBox;
         ThemeManager.Install();
         StartupManager.RefreshPathIfEnabled();
 
@@ -954,8 +959,10 @@ public class MainForm : Form
             notifyIcon.Dispose();
             Program.Stop();
         }
-        catch
+        catch (Exception ex)
         {
+            // Shutting down anyway: record it, never block closing the window.
+            AppLog.Error("FormClosing", ex);
         }
     }
 

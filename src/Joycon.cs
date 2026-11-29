@@ -616,6 +616,16 @@ public class Joycon
         form?.AppendTextBox($"Powered off {DisplayName} to save battery.\r\n");
     }
 
+    // Virtual-pad updates run ~120 times per second: log the first failure per controller, not every report.
+    private bool _outputErrorReported;
+
+    private void ReportOutputError(string target, Exception ex)
+    {
+        if (_outputErrorReported) return;
+        _outputErrorReported = true;
+        AppLog.Warn("ViGEm", $"{DisplayName}: falha a enviar input para o comando virtual {target} (ViGEmBus)", ex);
+    }
+
     public void SetInactivityTimeout(int minutes)
     {
         PowerOffInactivityMins = minutes;
@@ -883,7 +893,7 @@ public class Joycon
             {
                 if (out_ds4 != null)
                 {
-                    try { out_ds4.UpdateInput(MapToDualShock4Input(this)); } catch { }
+                    try { out_ds4.UpdateInput(MapToDualShock4Input(this)); } catch (Exception ex) { ReportOutputError("DS4", ex); }
                 }
             }
         }
@@ -892,7 +902,7 @@ public class Joycon
         {
             if (out_xbox != null)
             {
-                try { out_xbox.UpdateInput(MapToXbox360Input(this)); } catch { }
+                try { out_xbox.UpdateInput(MapToXbox360Input(this)); } catch (Exception ex) { ReportOutputError("Xbox 360", ex); }
             }
         }
 
@@ -939,8 +949,8 @@ public class Joycon
             UpdateButtonEdges();
         }
 
-        if (out_ds4 != null) { try { out_ds4.UpdateInput(MapToDualShock4Input(this)); } catch { } }
-        if (out_xbox != null) { try { out_xbox.UpdateInput(MapToXbox360Input(this)); } catch { } }
+        if (out_ds4 != null) { try { out_ds4.UpdateInput(MapToDualShock4Input(this)); } catch (Exception ex) { ReportOutputError("DS4", ex); } }
+        if (out_xbox != null) { try { out_xbox.UpdateInput(MapToXbox360Input(this)); } catch (Exception ex) { ReportOutputError("Xbox 360", ex); } }
     }
 
     private void DetectShake()

@@ -312,8 +312,9 @@ public class JoyconManager
                         }
                         joycon.PadMacAddress = new PhysicalAddress(macBytes);
                     }
-                    catch
+                    catch (FormatException)
                     {
+                        // Serial is not a MAC (some third-party pads): keep the zero MAC, nothing depends on it.
                     }
                 }
 
@@ -346,15 +347,18 @@ public class JoyconManager
         {
             if (item.state != Joycon.state_.NOT_ATTACHED) continue;
 
-            try { item.out_xbox?.Connect(); } catch { }
-            try { item.out_ds4?.Connect(); } catch { }
+            try { item.out_xbox?.Connect(); }
+            catch (Exception ex) { AppLog.Warn("ViGEm", $"{item.DisplayName}: não foi possível criar o comando virtual Xbox 360", ex); }
+            try { item.out_ds4?.Connect(); }
+            catch (Exception ex) { AppLog.Warn("ViGEm", $"{item.DisplayName}: não foi possível criar o comando virtual DS4", ex); }
 
             try
             {
                 item.Attach();
             }
-            catch
+            catch (Exception ex)
             {
+                AppLog.Warn("HID", $"{item.DisplayName}: falha a iniciar o comando; vai ser removido e tentado de novo", ex);
                 item.state = Joycon.state_.DROPPED;
                 continue;
             }
@@ -481,8 +485,9 @@ public class JoyconManager
             pending.other = item;
             item.other = pending;
 
-            try { pending.out_xbox?.Disconnect(); } catch { }
-            try { pending.out_ds4?.Disconnect(); } catch { }
+            // Best-effort: the pair's other half takes over output.
+            try { pending.out_xbox?.Disconnect(); } catch (Exception ex) { AppLog.Warn("ViGEm", "Disconnect after Joy-Con pairing failed", ex, toUi: false); }
+            try { pending.out_ds4?.Disconnect(); } catch (Exception ex) { AppLog.Warn("ViGEm", "Disconnect after Joy-Con pairing failed", ex, toUi: false); }
             pending.out_xbox = null;
             pending.out_ds4 = null;
 

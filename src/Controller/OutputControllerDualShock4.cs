@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using Nefarius.ViGEm.Client.Targets;
 using Nefarius.ViGEm.Client.Targets.DualShock4;
 
@@ -53,8 +53,10 @@ public class OutputControllerDualShock4
             _controller.FeedbackReceived -= FeedbackReceivedRcv;
             _controller.Disconnect();
         }
-        catch
+        catch (Exception ex)
         {
+            // Virtual pad already gone (ViGEmBus restarted/unplugged): nothing left to release.
+            BetterJoyForCemu.AppLog.Warn("ViGEm", "Disconnect of virtual controller failed", ex, toUi: false);
         }
     }
 

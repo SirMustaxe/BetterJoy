@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
@@ -6,6 +6,7 @@ using System.Net;
 using System.Net.Http;
 using System.Net.NetworkInformation;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 using BetterJoyForCemu.Collections;
 using Nefarius.ViGEm.Client;
@@ -69,15 +70,7 @@ internal static class Program
         Application.Run(form);
     }
 
-    private static void LogCrash(string source, Exception ex)
-    {
-        try
-        {
-            string logPath = Path.Combine(AppContext.BaseDirectory, "BetterJoy_error.log");
-            File.AppendAllText(logPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {source}: {ex}\r\n\r\n");
-        }
-        catch { }
-    }
+    private static void LogCrash(string source, Exception ex) => AppLog.Error(source, ex);
 
     public static void Start()
     {
@@ -189,8 +182,9 @@ internal static class Program
             mouse = Capture.Global.MouseAsync();
             mouse.MouseEvent += Mouse_MouseEvent;
         }
-        catch
+        catch (Exception ex)
         {
+            AppLog.Warn("Input", "Captura global de teclado/rato indisponível: atalhos de teclado para botões não vão funcionar", ex);
         }
 
         form?.AppendTextBox("All systems go.\r\n");
@@ -269,12 +263,18 @@ internal static class Program
         if (useHIDG)
         {
             try { using var _ = Http.GetAsync("http://localhost:26762/api/v1/hidguardian/whitelist/remove/" + pid).GetAwaiter().GetResult(); }
-            catch { }
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+            {
+                AppLog.Warn("HidGuardian", "Não foi possível remover o BetterJoy da whitelist da HidGuardian", ex, toUi: false);
+            }
 
             if (AppSettings.GetBool("PurgeAffectedDevices", false))
             {
                 try { using var _ = Http.GetAsync("http://localhost:26762/api/v1/hidguardian/affected/purge/").GetAwaiter().GetResult(); }
-                catch { }
+                catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+                {
+                    AppLog.Warn("HidGuardian", "Não foi possível limpar a lista de dispositivos da HidGuardian", ex, toUi: false);
+                }
             }
         }
 

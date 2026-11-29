@@ -1,3 +1,4 @@
+﻿using System;
 using Nefarius.ViGEm.Client.Targets;
 using Nefarius.ViGEm.Client.Targets.Xbox360;
 
@@ -63,8 +64,10 @@ public class OutputControllerXbox360
             _xboxController.FeedbackReceived -= FeedbackReceivedRcv;
             _xboxController.Disconnect();
         }
-        catch
+        catch (Exception ex)
         {
+            // Virtual pad already gone (ViGEmBus restarted/unplugged): nothing left to release.
+            BetterJoyForCemu.AppLog.Warn("ViGEm", "Disconnect of virtual controller failed", ex, toUi: false);
         }
     }
 

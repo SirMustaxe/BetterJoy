@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Windows.Forms;
 using WindowsInput;
@@ -122,8 +122,9 @@ public class Reassign : Form
             mouse = WindowsInput.Capture.Global.MouseAsync();
             mouse.MouseEvent += Mouse_MouseEvent;
         }
-        catch
+        catch (Exception ex)
         {
+            AppLog.Warn("Reassign", "Captura de teclado/rato indisponível: não é possível gravar teclas para remapear", ex);
         }
     }
 

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Net;
 using System.Net.NetworkInformation;
@@ -97,8 +97,9 @@ internal class UdpServer
         {
             udpSock.SendTo(packet, clientEP);
         }
-        catch
+        catch (Exception ex) when (ex is SocketException or ObjectDisposedException)
         {
+            // Client went away or the server is stopping; the next request re-registers it.
         }
     }
 
@@ -202,8 +203,9 @@ internal class UdpServer
                 }
             }
         }
-        catch
+        catch (Exception ex) when (ex is IndexOutOfRangeException or ArgumentException)
         {
+            // Malformed packet from the network: drop it.
         }
     }
 
@@ -223,8 +225,9 @@ internal class UdpServer
                 }
             }
         }
-        catch
+        catch (Exception ex) when (ex is SocketException or ObjectDisposedException)
         {
+            // Client reset or server stopping; StartReceive below re-arms the socket if still running.
         }
 
         if (running) StartReceive();
@@ -252,12 +255,14 @@ internal class UdpServer
                 udpSock.IOControl((int)sioUdpConnReset, new byte[] { 0 }, null);
                 if (running) StartReceive();
             }
-            catch
+            catch (Exception ex) when (ex is SocketException or ObjectDisposedException)
             {
+                AppLog.Warn("UDP", "Servidor de movimento (DSU) deixou de receber pedidos; reinicie o BetterJoy se o emulador perder o giroscópio", ex);
             }
         }
-        catch
+        catch (ObjectDisposedException)
         {
+            // Server stopped while re-arming the receive.
         }
     }
 
@@ -297,7 +302,7 @@ internal class UdpServer
         running = false;
         if (udpSock != null)
         {
-            try { udpSock.Close(); } catch { }
+            try { udpSock.Close(); } catch (SocketException) { /* already closed */ }
             udpSock = null;
         }
     }
@@ -441,8 +446,9 @@ internal class UdpServer
             {
                 udpSock?.SendTo(packet, ep);
             }
-            catch
+            catch (Exception ex) when (ex is SocketException or ObjectDisposedException)
             {
+                // Per-client send failure (client gone): keep serving the others.
             }
         }
     }

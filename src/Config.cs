@@ -77,8 +77,9 @@ public static class Config
                         }
                     }
                 }
-                catch
+                catch (Exception ex) when (ex is FormatException or OverflowException or IndexOutOfRangeException)
                 {
+                    AppLog.Warn("Config", $"Linha {i + 1} do ficheiro 'settings' é inválida e foi ignorada", ex);
                 }
             }
             return;
@@ -141,8 +142,9 @@ public static class Config
             existing[_orderedKeys.Length] = SerializeCaliData(caliData);
             File.WriteAllLines(_path, existing);
         }
-        catch
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
+            AppLog.Warn("Config", "Não foi possível guardar a calibração no ficheiro 'settings'", ex);
         }
     }
 
@@ -173,8 +175,9 @@ public static class Config
             }
             File.WriteAllLines(_path, existing);
         }
-        catch
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
+            AppLog.Warn("Config", "Não foi possível guardar o ficheiro 'settings'", ex);
         }
     }
 }

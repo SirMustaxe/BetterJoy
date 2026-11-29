@@ -113,8 +113,10 @@ public static class AppSettings
                     }
                 }
             }
-            catch
+            catch (ConfigurationErrorsException ex)
             {
+                // Logged to file only: the UI is not up yet while settings load at startup.
+                AppLog.Warn("AppSettings", $"'{Path.GetFileName(_configPath)}' está corrompido; a usar valores por defeito", ex, toUi: false);
             }
         }
     }
@@ -219,8 +221,9 @@ public static class AppSettings
                 cfg.Save(ConfigurationSaveMode.Modified);
                 return true;
             }
-            catch
+            catch (Exception ex) when (ex is ConfigurationErrorsException or IOException or UnauthorizedAccessException)
             {
+                AppLog.Warn("AppSettings", "Não foi possível guardar as definições", ex);
                 return false;
             }
         }

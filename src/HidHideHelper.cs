@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -182,8 +182,9 @@ public static class HidHideHelper
                 Process.Start(new ProcessStartInfo("https://github.com/nefarius/HidHide/releases") { UseShellExecute = true });
             }
         }
-        catch
+        catch (System.ComponentModel.Win32Exception ex)
         {
+            AppLog.Warn("HidHide", "Não foi possível abrir o HidHide nem a página de download", ex);
         }
     }
 
