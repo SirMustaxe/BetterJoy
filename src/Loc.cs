@@ -11,6 +11,9 @@ public static class Loc
 {
     public static bool IsPortuguese { get; private set; }
 
+    /// <summary>Inline translation for one-off UI texts: returns <paramref name="pt"/> or <paramref name="en"/>.</summary>
+    public static string Pick(string pt, string en) => IsPortuguese ? pt : en;
+
     public static void Init(CultureInfo osUiCulture)
     {
         string pref = AppSettings.GetString("Language", "auto").Trim().ToLowerInvariant();

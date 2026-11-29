@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 
 namespace BetterJoyForCemu;
@@ -21,7 +21,7 @@ public static class AppLog
     {
         string detail = ex == null ? message : $"{message} ({ex.GetType().Name}: {ex.Message})";
         Write("WARN", source, detail, ex);
-        if (toUi) UiMessage?.Invoke($"Aviso: {detail}\r\n");
+        if (toUi) UiMessage?.Invoke(Loc.Pick($"Aviso: {detail}\r\n", $"Warning: {detail}\r\n"));
     }
 
     public static void Error(string source, Exception ex)

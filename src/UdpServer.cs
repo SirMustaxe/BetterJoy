@@ -257,7 +257,7 @@ internal class UdpServer
             }
             catch (Exception ex) when (ex is SocketException or ObjectDisposedException)
             {
-                AppLog.Warn("UDP", "Servidor de movimento (DSU) deixou de receber pedidos; reinicie o BetterJoy se o emulador perder o giroscópio", ex);
+                AppLog.Warn("UDP", Loc.Pick("Servidor de movimento (DSU) deixou de receber pedidos; reinicie o BetterJoy se o emulador perder o giroscópio", "Motion (DSU) server stopped receiving requests; restart BetterJoy if the emulator loses gyro"), ex);
             }
         }
         catch (ObjectDisposedException)
@@ -270,7 +270,7 @@ internal class UdpServer
     {
         if (!AppSettings.GetBool("MotionServer", true))
         {
-            form?.AppendTextBox("Motion server is OFF.\r\n");
+            form?.AppendTextBox(Loc.Pick("Servidor de movimento desligado.\r\n", "Motion server is OFF.\r\n"));
             return;
         }
 
@@ -285,7 +285,7 @@ internal class UdpServer
         {
             udpSock.Close();
             udpSock = null;
-            form?.AppendTextBox("Could not start UDP server. Make sure no other instance or CemuHook app is using the port.\r\n");
+            form?.AppendTextBox(Loc.Pick("Não foi possível iniciar o servidor UDP. Verifique se outra instância ou app CemuHook está a usar a porta.\r\n", "Could not start UDP server. Make sure no other instance or CemuHook app is using the port.\r\n"));
             return;
         }
 
@@ -293,7 +293,7 @@ internal class UdpServer
         Random.Shared.NextBytes(idBytes);
         serverId = BitConverter.ToUInt32(idBytes, 0);
         running = true;
-        form?.AppendTextBox($"Motion UDP server started on {ip}:{port}\r\n");
+        form?.AppendTextBox(Loc.Pick($"Servidor de movimento UDP iniciado em {ip}:{port}\r\n", $"Motion UDP server started on {ip}:{port}\r\n"));
         StartReceive();
     }
 

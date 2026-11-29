@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -79,7 +79,7 @@ public static class Config
                 }
                 catch (Exception ex) when (ex is FormatException or OverflowException or IndexOutOfRangeException)
                 {
-                    AppLog.Warn("Config", $"Linha {i + 1} do ficheiro 'settings' é inválida e foi ignorada", ex);
+                    AppLog.Warn("Config", Loc.Pick($"Linha {i + 1} do ficheiro 'settings' é inválida e foi ignorada", $"Line {i + 1} of the 'settings' file is invalid and was ignored"), ex);
                 }
             }
             return;
@@ -144,7 +144,7 @@ public static class Config
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            AppLog.Warn("Config", "Não foi possível guardar a calibração no ficheiro 'settings'", ex);
+            AppLog.Warn("Config", Loc.Pick("Não foi possível guardar a calibração no ficheiro 'settings'", "Could not save the calibration to the 'settings' file"), ex);
         }
     }
 
@@ -177,7 +177,7 @@ public static class Config
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            AppLog.Warn("Config", "Não foi possível guardar o ficheiro 'settings'", ex);
+            AppLog.Warn("Config", Loc.Pick("Não foi possível guardar o ficheiro 'settings'", "Could not save the 'settings' file"), ex);
         }
     }
 }

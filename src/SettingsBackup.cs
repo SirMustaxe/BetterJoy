@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
@@ -83,7 +83,7 @@ public static class SettingsBackup
         List<ZipArchiveEntry> entries = zip.Entries.Where(e => IsAllowedEntry(e.FullName)).ToList();
         if (entries.Count == 0)
         {
-            throw new InvalidDataException("O ficheiro não contém definições do BetterJoy.");
+            throw new InvalidDataException(Loc.Pick("O ficheiro não contém definições do BetterJoy.", "The file contains no BetterJoy settings."));
         }
 
         string safety = Path.Combine(baseDir, $"settings_before_import_{DateTime.Now:yyyyMMdd_HHmmss}{Extension}");

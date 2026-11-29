@@ -88,13 +88,13 @@ public static class BatteryTracker
     public static string Describe(string controllerId)
     {
         IReadOnlyList<BatterySample> samples = GetHistory(controllerId);
-        if (samples.Count == 0) return "Autonomia: a recolher dados…";
-        if (samples[^1].Charging) return "Autonomia: a carregar.";
+        if (samples.Count == 0) return Loc.Pick("Autonomia: a recolher dados…", "Runtime: collecting data…");
+        if (samples[^1].Charging) return Loc.Pick("Autonomia: a carregar.", "Runtime: charging.");
 
         TimeSpan? left = EstimateRemaining(controllerId);
         int minutes = (int)(samples[^1].TimeUtc - samples[0].TimeUtc).TotalMinutes;
-        string trend = $"últimos {minutes} min: {samples[0].Percent}% → {samples[^1].Percent}%";
-        if (left == null) return $"Autonomia: a estimar ({trend}).";
-        return $"Autonomia: ≈ {(int)left.Value.TotalHours} h {left.Value.Minutes:00} min ({trend}).";
+        string trend = Loc.Pick($"últimos {minutes} min: {samples[0].Percent}% → {samples[^1].Percent}%", $"last {minutes} min: {samples[0].Percent}% → {samples[^1].Percent}%");
+        if (left == null) return Loc.Pick($"Autonomia: a estimar ({trend}).", $"Runtime: estimating ({trend}).");
+        return Loc.Pick($"Autonomia: ≈ {(int)left.Value.TotalHours} h {left.Value.Minutes:00} min ({trend}).", $"Runtime: ≈ {(int)left.Value.TotalHours} h {left.Value.Minutes:00} min ({trend}).");
     }
 }

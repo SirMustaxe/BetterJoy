@@ -189,19 +189,19 @@ public partial class Joycon
         bool hasUserCal = spiOk && !IsAllSameByte(buf, 0xFF) && !IsAllSameByte(buf, 0x00);
         if (hasUserCal)
         {
-            form?.AppendTextBox("Using user stick calibration data.\r\n");
+            form?.AppendTextBox(Loc.Pick("A usar a calibração dos analógicos do utilizador.\r\n", "Using user stick calibration data.\r\n"));
         }
         else
         {
             spiOk = TryReadSPI(0x60, (byte)(isLeft ? 0x3D : 0x46), 9u, out buf);
             if (!spiOk || IsAllSameByte(buf, 0xFF) || IsAllSameByte(buf, 0x00))
             {
-                form?.AppendTextBox("SPI calibration unavailable; using safe default calibration.\r\n");
+                form?.AppendTextBox(Loc.Pick("Calibração SPI indisponível; a usar calibração padrão segura.\r\n", "SPI calibration unavailable; using safe default calibration.\r\n"));
                 LoadDefaultCalibrationFromSettings();
                 HIDapi.hid_set_nonblocking(handle, 1);
                 return;
             }
-            form?.AppendTextBox("Using factory stick calibration data.\r\n");
+            form?.AppendTextBox(Loc.Pick("A usar a calibração de fábrica dos analógicos.\r\n", "Using factory stick calibration data.\r\n"));
         }
 
         stick_cal[!isLeft ? 2 : 0] = (ushort)(((buf[1] << 8) & 0xF00) | buf[0]);

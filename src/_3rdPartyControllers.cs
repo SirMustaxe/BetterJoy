@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
@@ -41,7 +41,7 @@ public class _3rdPartyControllers : Form
         public override string ToString()
         {
             string tag = matchAnySerial ? " [USB+BT]" : "";
-            return (name ?? $"Unidentified Device ({vendor_id:X4}:{product_id:X4})") + tag;
+            return (name ?? Loc.Pick($"Dispositivo não identificado ({vendor_id:X4}:{product_id:X4})", $"Unidentified Device ({vendor_id:X4}:{product_id:X4})")) + tag;
         }
 
         public string Serialise()

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
@@ -23,27 +23,27 @@ public sealed class ProfileEditorForm : Form
     {
         new("Xbox 360 (XInput)", nameof(VirtualOutputMode.Xbox360)),
         new("DualShock 4 (PS4/PS5)", nameof(VirtualOutputMode.DualShock4)),
-        new("Só Motion UDP (Cemu/Yuzu)", nameof(VirtualOutputMode.MotionUdpOnly)),
+        new(Loc.Pick("Só Motion UDP (Cemu/Yuzu)", "Motion UDP only (Cemu/Yuzu)"), nameof(VirtualOutputMode.MotionUdpOnly)),
     };
 
     private static readonly Choice[] GyroModes =
     {
-        new("Desligado", "false"),
-        new("Rato", "mouse"),
-        new("Stick esquerdo", "joy_left"),
-        new("Stick direito", "joy_right"),
+        new(Loc.Pick("Desligado", "Off"), "false"),
+        new(Loc.Pick("Rato", "Mouse"), "mouse"),
+        new(Loc.Pick("Stick esquerdo", "Left stick"), "joy_left"),
+        new(Loc.Pick("Stick direito", "Right stick"), "joy_right"),
     };
 
     // Button indices follow Joycon.Button.
     private static readonly Choice[] GyroButtons =
     {
-        new("Sempre ativo", "0"),
+        new(Loc.Pick("Sempre ativo", "Always on"), "0"),
         new("L", "joy_" + (int)Joycon.Button.SHOULDER_1),
         new("ZL", "joy_" + (int)Joycon.Button.SHOULDER_2),
         new("R", "joy_" + (int)Joycon.Button.SHOULDER2_1),
         new("ZR", "joy_" + (int)Joycon.Button.SHOULDER2_2),
-        new("Clique stick esquerdo", "joy_" + (int)Joycon.Button.STICK),
-        new("Clique stick direito", "joy_" + (int)Joycon.Button.STICK2),
+        new(Loc.Pick("Clique stick esquerdo", "Left stick click"), "joy_" + (int)Joycon.Button.STICK),
+        new(Loc.Pick("Clique stick direito", "Right stick click"), "joy_" + (int)Joycon.Button.STICK2),
     };
 
     private const int LabelX = 12, FieldX = 170, FieldW = 260, RowH = 30;
@@ -54,15 +54,15 @@ public sealed class ProfileEditorForm : Form
     private readonly TextBox _txtName = new() { Width = FieldW };
     private readonly TextBox _txtDesc = new() { Width = FieldW };
     private readonly ComboBox _cmbOutput = NewCombo();
-    private readonly CheckBox _chkSwapAB = new() { Text = "Trocar A/B", AutoSize = true };
-    private readonly CheckBox _chkSwapXY = new() { Text = "Trocar X/Y", AutoSize = true };
-    private readonly CheckBox _chkRumble = new() { Text = "Ativar vibração", AutoSize = true };
+    private readonly CheckBox _chkSwapAB = new() { Text = Loc.Pick("Trocar A/B", "Swap A/B"), AutoSize = true };
+    private readonly CheckBox _chkSwapXY = new() { Text = Loc.Pick("Trocar X/Y", "Swap X/Y"), AutoSize = true };
+    private readonly CheckBox _chkRumble = new() { Text = Loc.Pick("Ativar vibração", "Enable rumble"), AutoSize = true };
     private readonly NumericUpDown _numLow = new() { Minimum = 40, Maximum = 626, Width = 80 };
     private readonly NumericUpDown _numHigh = new() { Minimum = 80, Maximum = 1253, Width = 80 };
     private readonly ComboBox _cmbGyro = NewCombo();
     private readonly ComboBox _cmbGyroBtn = NewCombo();
-    private readonly CheckBox _chkGyroToggle = new() { Text = "Botão alterna (toggle) em vez de manter", AutoSize = true };
-    private readonly CheckBox _chkGyroSliders = new() { Text = "Giroscópio nos gatilhos analógicos", AutoSize = true };
+    private readonly CheckBox _chkGyroToggle = new() { Text = Loc.Pick("Botão alterna (toggle) em vez de manter", "Button toggles instead of hold"), AutoSize = true };
+    private readonly CheckBox _chkGyroSliders = new() { Text = Loc.Pick("Giroscópio nos gatilhos analógicos", "Gyro on analog triggers"), AutoSize = true };
     private readonly NumericUpDown _numDeadzone = new() { Minimum = -1, Maximum = 4000, Width = 80 };
     private readonly ComboBox _cmbCapture = NewCombo();
     private readonly ComboBox _cmbHome = NewCombo();
@@ -74,9 +74,9 @@ public sealed class ProfileEditorForm : Form
     public ProfileEditorForm(ControllerProfile source)
     {
         _isNew = source == null;
-        _working = source?.Clone() ?? new ControllerProfile { Id = "", Name = "Novo Perfil" };
+        _working = source?.Clone() ?? new ControllerProfile { Id = "", Name = Loc.Pick("Novo Perfil", "New Profile") };
 
-        Text = _isNew ? "Novo Perfil" : $"Editar Perfil — {_working.Name}";
+        Text = _isNew ? Loc.Pick("Novo Perfil", "New Profile") : Loc.Pick($"Editar Perfil — {_working.Name}", $"Edit Profile — {_working.Name}");
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = false;
         MinimizeBox = false;
@@ -93,29 +93,29 @@ public sealed class ProfileEditorForm : Form
     private void BuildLayout()
     {
         int y = 12;
-        AddRow(ref y, "Nome:", _txtName);
-        AddRow(ref y, "Descrição:", _txtDesc);
-        AddRow(ref y, "Modo de saída:", _cmbOutput);
-        AddRow(ref y, "Botões:", Flow(_chkSwapAB, _chkSwapXY));
-        AddRow(ref y, "Vibração:", Flow(_chkRumble, new Label { Text = "Baixa Hz", AutoSize = true, Padding = new Padding(0, 4, 0, 0) },
-            _numLow, new Label { Text = "Alta Hz", AutoSize = true, Padding = new Padding(0, 4, 0, 0) }, _numHigh));
-        AddRow(ref y, "Giroscópio:", _cmbGyro);
-        AddRow(ref y, "Ativar giroscópio com:", _cmbGyroBtn);
+        AddRow(ref y, Loc.Pick("Nome:", "Name:"), _txtName);
+        AddRow(ref y, Loc.Pick("Descrição:", "Description:"), _txtDesc);
+        AddRow(ref y, Loc.Pick("Modo de saída:", "Output mode:"), _cmbOutput);
+        AddRow(ref y, Loc.Pick("Botões:", "Buttons:"), Flow(_chkSwapAB, _chkSwapXY));
+        AddRow(ref y, Loc.Pick("Vibração:", "Rumble:"), Flow(_chkRumble, new Label { Text = Loc.Pick("Baixa Hz", "Low Hz"), AutoSize = true, Padding = new Padding(0, 4, 0, 0) },
+            _numLow, new Label { Text = Loc.Pick("Alta Hz", "High Hz"), AutoSize = true, Padding = new Padding(0, 4, 0, 0) }, _numHigh));
+        AddRow(ref y, Loc.Pick("Giroscópio:", "Gyro:"), _cmbGyro);
+        AddRow(ref y, Loc.Pick("Ativar giroscópio com:", "Activate gyro with:"), _cmbGyroBtn);
         AddRow(ref y, "", _chkGyroToggle);
         AddRow(ref y, "", _chkGyroSliders);
-        AddRow(ref y, "Zona morta (-1 = auto):", _numDeadzone);
-        AddRow(ref y, "Botão Capture:", _cmbCapture);
-        AddRow(ref y, "Botão Home:", _cmbHome);
+        AddRow(ref y, Loc.Pick("Zona morta (-1 = auto):", "Deadzone (-1 = auto):"), _numDeadzone);
+        AddRow(ref y, Loc.Pick("Botão Capture:", "Capture button:"), _cmbCapture);
+        AddRow(ref y, Loc.Pick("Botão Home:", "Home button:"), _cmbHome);
 
-        AddLabel(y, "Auto-ativar nestas apps\r\n(uma por linha, ex.: Cemu.exe):");
+        AddLabel(y, Loc.Pick("Auto-ativar nestas apps\r\n(uma por linha, ex.: Cemu.exe):", "Auto-activate in these apps\r\n(one per line, e.g. Cemu.exe):"));
         _txtApps.Location = new Point(FieldX, y);
         Controls.Add(_txtApps);
-        var btnBrowse = new Button { Text = "Procurar .exe…", Location = new Point(FieldX + FieldW + 6, y), Size = new Size(110, 26) };
+        var btnBrowse = new Button { Text = Loc.Pick("Procurar .exe…", "Browse .exe…"), Location = new Point(FieldX + FieldW + 6, y), Size = new Size(110, 26) };
         btnBrowse.Click += (_, _) => BrowseForApp();
         Controls.Add(btnBrowse);
         y += _txtApps.Height + 10;
 
-        var btnRemap = new Button { Text = "Remapear botões (avançado)…", Location = new Point(FieldX, y), Size = new Size(FieldW, 28) };
+        var btnRemap = new Button { Text = Loc.Pick("Remapear botões (avançado)…", "Remap buttons (advanced)…"), Location = new Point(FieldX, y), Size = new Size(FieldW, 28) };
         btnRemap.Click += (_, _) =>
         {
             using var remap = new Reassign();
@@ -124,11 +124,11 @@ public sealed class ProfileEditorForm : Form
         Controls.Add(btnRemap);
         y += 40;
 
-        var btnSave = new Button { Text = "Guardar", Location = new Point(FieldX, y), Size = new Size(84, 30), DialogResult = DialogResult.None };
+        var btnSave = new Button { Text = Loc.Pick("Guardar", "Save"), Location = new Point(FieldX, y), Size = new Size(84, 30), DialogResult = DialogResult.None };
         btnSave.Click += (_, _) => Save(asCopy: false);
-        var btnSaveAs = new Button { Text = "Guardar como…", Location = new Point(FieldX + 90, y), Size = new Size(100, 30) };
+        var btnSaveAs = new Button { Text = Loc.Pick("Guardar como…", "Save as…"), Location = new Point(FieldX + 90, y), Size = new Size(100, 30) };
         btnSaveAs.Click += (_, _) => Save(asCopy: true);
-        var btnCancel = new Button { Text = "Cancelar", Location = new Point(FieldX + 196, y), Size = new Size(84, 30), DialogResult = DialogResult.Cancel };
+        var btnCancel = new Button { Text = Loc.Pick("Cancelar", "Cancel"), Location = new Point(FieldX + 196, y), Size = new Size(84, 30), DialogResult = DialogResult.Cancel };
         Controls.AddRange(new Control[] { btnSave, btnSaveAs, btnCancel });
         AcceptButton = btnSave;
         CancelButton = btnCancel;
@@ -182,7 +182,7 @@ public sealed class ProfileEditorForm : Form
         Choice match = combo.Items.Cast<Choice>().FirstOrDefault(c => string.Equals(c.Value, value, StringComparison.OrdinalIgnoreCase));
         if (match == null)
         {
-            match = new Choice($"Personalizado ({value})", value);
+            match = new Choice(Loc.Pick($"Personalizado ({value})", $"Custom ({value})"), value);
             combo.Items.Add(match);
         }
         combo.SelectedItem = match;
@@ -199,7 +199,7 @@ public sealed class ProfileEditorForm : Form
 
     private void BrowseForApp()
     {
-        using var ofd = new OpenFileDialog { Filter = "Aplicações (*.exe)|*.exe", Title = "Escolher jogo ou aplicação" };
+        using var ofd = new OpenFileDialog { Filter = Loc.Pick("Aplicações (*.exe)|*.exe", "Applications (*.exe)|*.exe"), Title = Loc.Pick("Escolher jogo ou aplicação", "Choose game or application") };
         if (ofd.ShowDialog(this) != DialogResult.OK) return;
         string exe = Path.GetFileName(ofd.FileName);
         List<string> apps = ParseApps();
@@ -236,7 +236,7 @@ public sealed class ProfileEditorForm : Form
         string name = _txtName.Text.Trim();
         if (name.Length == 0)
         {
-            MessageBox.Show(this, "Indique um nome para o perfil.", "Perfil", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, Loc.Pick("Indique um nome para o perfil.", "Enter a name for the profile."), Loc.Pick("Perfil", "Profile"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
 
@@ -256,7 +256,7 @@ public sealed class ProfileEditorForm : Form
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
         {
-            MessageBox.Show(this, ex.Message, "Erro ao guardar perfil", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show(this, ex.Message, Loc.Pick("Erro ao guardar perfil", "Error saving profile"), MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 }

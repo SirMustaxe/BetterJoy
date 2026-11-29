@@ -124,18 +124,18 @@ public static class Notifications
         switch (alert)
         {
             case BatteryAlert.Low:
-                Raise(BatteryKey, true, new AppNotification("Bateria fraca",
-                    $"{t.DisplayName}: bateria a 25%. Ligue o carregador em breve.", NotifyKind.Warning));
+                Raise(BatteryKey, true, new AppNotification(Loc.Pick("Bateria fraca", "Low battery"),
+                    Loc.Pick($"{t.DisplayName}: bateria a 25%. Ligue o carregador em breve.", $"{t.DisplayName}: battery at 25%. Plug in the charger soon."), NotifyKind.Warning));
                 PulseRumble(controller, pulses: 1);
                 break;
             case BatteryAlert.Critical:
-                Raise(BatteryKey, true, new AppNotification("Bateria crítica",
-                    $"{t.DisplayName}: bateria quase vazia — o comando vai desligar-se.", NotifyKind.Error));
+                Raise(BatteryKey, true, new AppNotification(Loc.Pick("Bateria crítica", "Critical battery"),
+                    Loc.Pick($"{t.DisplayName}: bateria quase vazia — o comando vai desligar-se.", $"{t.DisplayName}: battery almost empty — the controller will turn off."), NotifyKind.Error));
                 PulseRumble(controller, pulses: 2);
                 break;
             case BatteryAlert.Charged:
-                Raise(BatteryKey, true, new AppNotification("Carregamento completo",
-                    $"{t.DisplayName}: bateria a 100%.", NotifyKind.Info));
+                Raise(BatteryKey, true, new AppNotification(Loc.Pick("Carregamento completo", "Fully charged"),
+                    Loc.Pick($"{t.DisplayName}: bateria a 100%.", $"{t.DisplayName}: battery at 100%."), NotifyKind.Info));
                 break;
         }
     }
@@ -147,37 +147,37 @@ public static class Notifications
         lock (Sync) alert = BatteryPolicy.Evaluate(id, level, charging);
         string text = alert switch
         {
-            BatteryAlert.Low => $"{name}: bateria fraca.",
-            BatteryAlert.Critical => $"{name}: bateria quase vazia.",
-            BatteryAlert.Charged => $"{name}: bateria carregada.",
+            BatteryAlert.Low => Loc.Pick($"{name}: bateria fraca.", $"{name}: low battery."),
+            BatteryAlert.Critical => Loc.Pick($"{name}: bateria quase vazia.", $"{name}: battery almost empty."),
+            BatteryAlert.Charged => Loc.Pick($"{name}: bateria carregada.", $"{name}: battery charged."),
             _ => null
         };
         if (text == null) return;
         NotifyKind kind = alert == BatteryAlert.Critical ? NotifyKind.Error : alert == BatteryAlert.Low ? NotifyKind.Warning : NotifyKind.Info;
-        Raise(BatteryKey, true, new AppNotification(alert == BatteryAlert.Charged ? "Carregamento completo" : "Bateria", text, kind));
+        Raise(BatteryKey, true, new AppNotification(alert == BatteryAlert.Charged ? Loc.Pick("Carregamento completo", "Fully charged") : Loc.Pick("Bateria", "Battery"), text, kind));
     }
 
     public static void ControllerConnected(string name, string transport) =>
-        Raise(ConnectionKey, true, new AppNotification("Comando ligado", $"{name} ({transport})", NotifyKind.Info));
+        Raise(ConnectionKey, true, new AppNotification(Loc.Pick("Comando ligado", "Controller connected"), $"{name} ({transport})", NotifyKind.Info));
 
     public static void ControllerDisconnected(string name) =>
-        Raise(ConnectionKey, true, new AppNotification("Comando desligado", name, NotifyKind.Info));
+        Raise(ConnectionKey, true, new AppNotification(Loc.Pick("Comando desligado", "Controller disconnected"), name, NotifyKind.Info));
 
     public static void PairingResult(string name, bool ok, string message) =>
-        Raise(ConnectionKey, true, new AppNotification(ok ? "Emparelhado" : "Falha no emparelhamento",
-            ok ? $"{name} está pronto a usar." : $"{name}: {message}", ok ? NotifyKind.Info : NotifyKind.Warning));
+        Raise(ConnectionKey, true, new AppNotification(ok ? Loc.Pick("Emparelhado", "Paired") : Loc.Pick("Falha no emparelhamento", "Pairing failed"),
+            ok ? Loc.Pick($"{name} está pronto a usar.", $"{name} is ready to use.") : $"{name}: {message}", ok ? NotifyKind.Info : NotifyKind.Warning));
 
     public static void ConflictDetected(string appName) =>
-        Raise(ConflictsKey, true, new AppNotification("Possível input duplicado",
-            $"{appName} está aberto e pode interferir com o comando. Clique no aviso na barra de estado.", NotifyKind.Warning));
+        Raise(ConflictsKey, true, new AppNotification(Loc.Pick("Possível input duplicado", "Possible double input"),
+            Loc.Pick($"{appName} está aberto e pode interferir com o comando. Clique no aviso na barra de estado.", $"{appName} is running and may interfere with the controller. Click the warning in the status bar."), NotifyKind.Warning));
 
     public static void ProfileChanged(string controllerName, string profileName) =>
-        Raise(ProfileKey, false, new AppNotification("Perfil alterado",
+        Raise(ProfileKey, false, new AppNotification(Loc.Pick("Perfil alterado", "Profile changed"),
             string.IsNullOrEmpty(controllerName) ? profileName : $"{controllerName}: {profileName}", NotifyKind.Info));
 
     public static void SyncModeController(string name) =>
-        Raise(ConnectionKey, true, new AppNotification("Comando em modo Sync",
-            $"{name} está pronto a emparelhar. Clique aqui para o adicionar.", NotifyKind.Info));
+        Raise(ConnectionKey, true, new AppNotification(Loc.Pick("Comando em modo Sync", "Controller in Sync mode"),
+            Loc.Pick($"{name} está pronto a emparelhar. Clique aqui para o adicionar.", $"{name} is ready to pair. Click here to add it."), NotifyKind.Info));
 
     private static void PulseRumble(Joycon controller, int pulses)
     {

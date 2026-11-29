@@ -43,7 +43,8 @@ public static class FeatureTests
     {
         Assert.Equal("PrintScreen", WindowsActions.Find("key_44").Label);
         Assert.Equal(WindowsActions.None, WindowsActions.Find(null).Code);
-        Assert.True(WindowsActions.Find("key_123").Label.StartsWith("Personalizado", StringComparison.Ordinal));
+        Assert.True(WindowsActions.Find("key_123").Label.StartsWith(Loc.Pick("Personalizado", "Custom"), StringComparison.Ordinal),
+            "unknown code is shown as custom in the active language");
     }
 
     [Test]

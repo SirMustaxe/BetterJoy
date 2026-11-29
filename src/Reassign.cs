@@ -68,7 +68,7 @@ public class Reassign : Form
             btn.UseVisualStyleBackColor = true;
             btn.MouseDown += Remap;
             GetPrettyName(btn);
-            tip_reassign.SetToolTip(btn, "Left-click to detect input.\r\nMiddle-click to reset default.\r\nRight-click for Joy-Con buttons.");
+            tip_reassign.SetToolTip(btn, Loc.Pick("Clique esquerdo para detetar a tecla.\r\nClique do meio para repor.\r\nClique direito para botões do Joy-Con.", "Left-click to detect input.\r\nMiddle-click to reset default.\r\nRight-click for Joy-Con buttons."));
 
             Controls.Add(lbl);
             Controls.Add(btn);
@@ -124,7 +124,7 @@ public class Reassign : Form
         }
         catch (Exception ex)
         {
-            AppLog.Warn("Reassign", "Captura de teclado/rato indisponível: não é possível gravar teclas para remapear", ex);
+            AppLog.Warn("Reassign", Loc.Pick("Captura de teclado/rato indisponível: não é possível gravar teclas para remapear", "Keyboard/mouse capture unavailable: cannot record keys for remapping"), ex);
         }
     }
 

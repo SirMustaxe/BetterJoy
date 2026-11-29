@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -52,20 +52,20 @@ public class CalibrateForm : Form
         Font = new Font("Segoe UI", 9f);
         Icon = Properties.Resources.betterjoyforcemu_icon;
 
-        var lblSel = new Label { Text = "Comando:", Location = new Point(14, 15), AutoSize = true };
+        var lblSel = new Label { Text = Loc.Pick("Comando:", "Controller:"), Location = new Point(14, 15), AutoSize = true };
         _cmbController = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Location = new Point(88, 11), Size = new Size(340, 24) };
         _cmbController.SelectedIndexChanged += (_, _) => LoadSelectedController();
 
-        _btnResetFactory = new Button { Text = "Repor Fábrica (SPI)", Location = new Point(450, 10), Size = new Size(184, 28), UseVisualStyleBackColor = true };
+        _btnResetFactory = new Button { Text = Loc.Pick("Repor Fábrica (SPI)", "Factory Reset (SPI)"), Location = new Point(450, 10), Size = new Size(184, 28), UseVisualStyleBackColor = true };
         _btnResetFactory.Click += (_, _) =>
         {
             if (_target == null) return;
             _target.ResetCalibrationToFactory();
             LoadSelectedController();
-            _lblStatus.Text = "Calibração reposta para valores de fábrica (SPI).";
+            _lblStatus.Text = Loc.Pick("Calibração reposta para valores de fábrica (SPI).", "Calibration reset to factory values (SPI).");
         };
 
-        var grpSticks = new GroupBox { Text = "1. Analógicos e Deadzone", Location = new Point(14, 46), Size = new Size(620, 280) };
+        var grpSticks = new GroupBox { Text = Loc.Pick("1. Analógicos e Deadzone", "1. Sticks and Deadzone"), Location = new Point(14, 46), Size = new Size(620, 280) };
 
         _picLeft = new PictureBox { Location = new Point(22, 24), Size = new Size(146, 146), BackColor = Color.White, BorderStyle = BorderStyle.FixedSingle };
         _picRight = new PictureBox { Location = new Point(200, 24), Size = new Size(146, 146), BackColor = Color.White, BorderStyle = BorderStyle.FixedSingle };
@@ -75,19 +75,19 @@ public class CalibrateForm : Form
         _lblLeftVals = new Label { Location = new Point(22, 174), Size = new Size(146, 36), TextAlign = ContentAlignment.TopCenter };
         _lblRightVals = new Label { Location = new Point(200, 174), Size = new Size(146, 36), TextAlign = ContentAlignment.TopCenter };
 
-        _btnCenterSticks = new Button { Text = "1) Centrar Analógicos\r\n(Largar sticks e clicar)", Location = new Point(372, 26), Size = new Size(230, 44), UseVisualStyleBackColor = true };
+        _btnCenterSticks = new Button { Text = Loc.Pick("1) Centrar Analógicos\r\n(Largar sticks e clicar)", "1) Center Sticks\r\n(Release sticks and click)"), Location = new Point(372, 26), Size = new Size(230, 44), UseVisualStyleBackColor = true };
         _btnCenterSticks.Click += (_, _) => CaptureStickCenters();
 
-        _btnRangeSticks = new Button { Text = "2) Calibrar Alcance (4s)\r\n(Rodar sticks nos limites)", Location = new Point(372, 78), Size = new Size(230, 44), UseVisualStyleBackColor = true };
+        _btnRangeSticks = new Button { Text = Loc.Pick("2) Calibrar Alcance (4s)\r\n(Rodar sticks nos limites)", "2) Calibrate Range (4s)\r\n(Rotate sticks to the edges)"), Location = new Point(372, 78), Size = new Size(230, 44), UseVisualStyleBackColor = true };
         _btnRangeSticks.Click += (_, _) => StartStickRangeSample();
 
-        _lblDzLeft = new Label { Location = new Point(372, 134), Size = new Size(230, 18), Text = "Deadzone Esquerda: 200" };
+        _lblDzLeft = new Label { Location = new Point(372, 134), Size = new Size(230, 18), Text = Loc.Pick("Deadzone Esquerda: 200", "Left Deadzone: 200") };
         _tbDzLeft = new TrackBar { Location = new Point(370, 152), Size = new Size(234, 35), Minimum = 0, Maximum = 800, TickFrequency = 100, Value = 200 };
-        _tbDzLeft.ValueChanged += (_, _) => _lblDzLeft.Text = $"Deadzone Esquerda: {_tbDzLeft.Value}";
+        _tbDzLeft.ValueChanged += (_, _) => _lblDzLeft.Text = Loc.Pick($"Deadzone Esquerda: {_tbDzLeft.Value}", $"Left Deadzone: {_tbDzLeft.Value}");
 
-        _lblDzRight = new Label { Location = new Point(372, 194), Size = new Size(230, 18), Text = "Deadzone Direita: 200" };
+        _lblDzRight = new Label { Location = new Point(372, 194), Size = new Size(230, 18), Text = Loc.Pick("Deadzone Direita: 200", "Right Deadzone: 200") };
         _tbDzRight = new TrackBar { Location = new Point(370, 212), Size = new Size(234, 35), Minimum = 0, Maximum = 800, TickFrequency = 100, Value = 200 };
-        _tbDzRight.ValueChanged += (_, _) => _lblDzRight.Text = $"Deadzone Direita: {_tbDzRight.Value}";
+        _tbDzRight.ValueChanged += (_, _) => _lblDzRight.Text = Loc.Pick($"Deadzone Direita: {_tbDzRight.Value}", $"Right Deadzone: {_tbDzRight.Value}");
 
         grpSticks.Controls.AddRange(new Control[]
         {
@@ -95,18 +95,18 @@ public class CalibrateForm : Form
             _btnCenterSticks, _btnRangeSticks, _lblDzLeft, _tbDzLeft, _lblDzRight, _tbDzRight
         });
 
-        var grpGyro = new GroupBox { Text = "2. Giroscópio e Acelerómetro", Location = new Point(14, 332), Size = new Size(620, 82) };
+        var grpGyro = new GroupBox { Text = Loc.Pick("2. Giroscópio e Acelerómetro", "2. Gyroscope and Accelerometer"), Location = new Point(14, 332), Size = new Size(620, 82) };
         _btnCalGyro = new Button
         {
-            Text = "Calibrar Giroscópio (Manter comando plano 3s)",
+            Text = Loc.Pick("Calibrar Giroscópio (Manter comando plano 3s)", "Calibrate Gyro (Keep controller flat 3s)"),
             Location = new Point(16, 26),
             Size = new Size(340, 38),
             UseVisualStyleBackColor = true
         };
         _btnCalGyro.Click += (_, _) => StartGyroCalibration();
 
-        var btnRecenter = new Button { Text = "Recentrar Gyro Agora", Location = new Point(372, 26), Size = new Size(230, 38), UseVisualStyleBackColor = true };
-        btnRecenter.Click += (_, _) => { _target?.RecenterGyro(); _lblStatus.Text = "Giroscópio recentrado."; };
+        var btnRecenter = new Button { Text = Loc.Pick("Recentrar Gyro Agora", "Recenter Gyro Now"), Location = new Point(372, 26), Size = new Size(230, 38), UseVisualStyleBackColor = true };
+        btnRecenter.Click += (_, _) => { _target?.RecenterGyro(); _lblStatus.Text = Loc.Pick("Giroscópio recentrado.", "Gyro recentered."); };
 
         grpGyro.Controls.AddRange(new Control[] { _btnCalGyro, btnRecenter });
 
@@ -116,12 +116,12 @@ public class CalibrateForm : Form
             Size = new Size(620, 24),
             Font = new Font("Segoe UI", 9.2f, FontStyle.Bold),
             ForeColor = Color.FromArgb(0, 95, 185),
-            Text = "Pronto para calibrar."
+            Text = Loc.Pick("Pronto para calibrar.", "Ready to calibrate.")
         };
 
         _btnSave = new Button
         {
-            Text = "Guardar e Aplicar Calibração",
+            Text = Loc.Pick("Guardar e Aplicar Calibração", "Save and Apply Calibration"),
             Location = new Point(332, 454),
             Size = new Size(200, 34),
             BackColor = Color.FromArgb(0, 110, 210),
@@ -208,7 +208,7 @@ public class CalibrateForm : Form
         _hasStickLeft = true;
         _hasStickRight = _target.isPro;
         ApplyLive();
-        _lblStatus.Text = $"Centros gravados: Esq=({rawL[0]}, {rawL[1]}) Dir=({rawR[0]}, {rawR[1]}).";
+        _lblStatus.Text = Loc.Pick($"Centros gravados: Esq=({rawL[0]}, {rawL[1]}) Dir=({rawR[0]}, {rawR[1]}).", $"Centers saved: L=({rawL[0]}, {rawL[1]}) R=({rawR[0]}, {rawR[1]}).");
     }
 
     private void StartStickRangeSample()
@@ -250,8 +250,8 @@ public class CalibrateForm : Form
         ushort[] rawR = _target.GetRawStickPrecal(true);
         float[] sl = _target.GetStick();
         float[] sr = _target.GetStick2();
-        _lblLeftVals.Text = $"Esq: ({sl[0]:F2}, {sl[1]:F2})\r\nADC: {rawL[0]}, {rawL[1]}";
-        _lblRightVals.Text = $"Dir: ({sr[0]:F2}, {sr[1]:F2})\r\nADC: {rawR[0]}, {rawR[1]}";
+        _lblLeftVals.Text = Loc.Pick($"Esq: ({sl[0]:F2}, {sl[1]:F2})\r\nADC: {rawL[0]}, {rawL[1]}", $"L: ({sl[0]:F2}, {sl[1]:F2})\r\nADC: {rawL[0]}, {rawL[1]}");
+        _lblRightVals.Text = Loc.Pick($"Dir: ({sr[0]:F2}, {sr[1]:F2})\r\nADC: {rawR[0]}, {rawR[1]}", $"R: ({sr[0]:F2}, {sr[1]:F2})\r\nADC: {rawR[0]}, {rawR[1]}");
         _picLeft.Invalidate();
         _picRight.Invalidate();
     }
@@ -276,7 +276,7 @@ public class CalibrateForm : Form
             _rMinY = Math.Min(_rMinY, r[1]); _rMaxY = Math.Max(_rMaxY, r[1]);
 
             _ticksRemaining--;
-            _lblStatus.Text = $"Rode os dois analógicos em círculos completos... {(_ticksRemaining / 10.0):F1}s";
+            _lblStatus.Text = Loc.Pick($"Rode os dois analógicos em círculos completos... {(_ticksRemaining / 10.0):F1}s", $"Rotate both sticks in full circles... {(_ticksRemaining / 10.0):F1}s");
             if (_ticksRemaining <= 0)
             {
                 _sampleTimer.Stop();
@@ -298,7 +298,7 @@ public class CalibrateForm : Form
 
                 ApplyLive();
                 SetActionButtonsEnabled(true);
-                _lblStatus.Text = "Alcance dos analógicos calibrado!";
+                _lblStatus.Text = Loc.Pick("Alcance dos analógicos calibrado!", "Stick range calibrated!");
             }
         }
         else if (_mode == SampleMode.GyroWait)
@@ -331,7 +331,7 @@ public class CalibrateForm : Form
                 _hasImu = true;
                 ApplyLive();
                 SetActionButtonsEnabled(true);
-                _lblStatus.Text = "Giroscópio e acelerómetro calibrados!";
+                _lblStatus.Text = Loc.Pick("Giroscópio e acelerómetro calibrados!", "Gyroscope and accelerometer calibrated!");
             }
         }
     }

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Globalization;
@@ -37,12 +37,12 @@ public static class Elevation
         }
         catch (Win32Exception ex) when (ex.NativeErrorCode == ErrorCancelled)
         {
-            error = "Pedido de administrador cancelado.";
+            error = Loc.Pick("Pedido de administrador cancelado.", "Administrator request cancelled.");
             return false;
         }
         catch (Win32Exception ex)
         {
-            AppLog.Warn("Elevation", "Não foi possível reiniciar como administrador", ex);
+            AppLog.Warn("Elevation", Loc.Pick("Não foi possível reiniciar como administrador", "Could not restart as administrator"), ex);
             error = ex.Message;
             return false;
         }

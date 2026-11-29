@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using WindowsInput;
@@ -29,21 +29,21 @@ public static class WindowsActions
 
     public static IReadOnlyList<WindowsAction> Catalog { get; } = new[]
     {
-        new WindowsAction("Nenhuma (botão normal)", None),
+        new WindowsAction(Loc.Pick("Nenhuma (botão normal)", "None (normal button)"), None),
         new WindowsAction("PrintScreen", Key(VK_SNAPSHOT)),
-        new WindowsAction("Recorte de ecrã (Win+Shift+S)", Combo(VK_LWIN, VK_SHIFT, VK_S)),
+        new WindowsAction(Loc.Pick("Recorte de ecrã (Win+Shift+S)", "Screen snip (Win+Shift+S)"), Combo(VK_LWIN, VK_SHIFT, VK_S)),
         new WindowsAction("Xbox Game Bar (Win+G)", Combo(VK_LWIN, VK_G)),
-        new WindowsAction("Gravar últimos 30s (Win+Alt+G)", Combo(VK_LWIN, VK_MENU, VK_G)),
-        new WindowsAction("Gravar / parar (Win+Alt+R)", Combo(VK_LWIN, VK_MENU, VK_R)),
+        new WindowsAction(Loc.Pick("Gravar últimos 30s (Win+Alt+G)", "Record last 30s (Win+Alt+G)"), Combo(VK_LWIN, VK_MENU, VK_G)),
+        new WindowsAction(Loc.Pick("Gravar / parar (Win+Alt+R)", "Record / stop (Win+Alt+R)"), Combo(VK_LWIN, VK_MENU, VK_R)),
         new WindowsAction("Alt+Tab", Combo(VK_MENU, VK_TAB)),
-        new WindowsAction("Ambiente de trabalho (Win+D)", Combo(VK_LWIN, VK_D)),
-        new WindowsAction("Fechar janela (Alt+F4)", Combo(VK_MENU, VK_ALT_F4)),
-        new WindowsAction("Multimédia: Play/Pausa", Key(VK_MEDIA_PLAY_PAUSE)),
-        new WindowsAction("Multimédia: Seguinte", Key(VK_MEDIA_NEXT)),
-        new WindowsAction("Multimédia: Anterior", Key(VK_MEDIA_PREV)),
+        new WindowsAction(Loc.Pick("Ambiente de trabalho (Win+D)", "Desktop (Win+D)"), Combo(VK_LWIN, VK_D)),
+        new WindowsAction(Loc.Pick("Fechar janela (Alt+F4)", "Close window (Alt+F4)"), Combo(VK_MENU, VK_ALT_F4)),
+        new WindowsAction(Loc.Pick("Multimédia: Play/Pausa", "Media: Play/Pause"), Key(VK_MEDIA_PLAY_PAUSE)),
+        new WindowsAction(Loc.Pick("Multimédia: Seguinte", "Media: Next"), Key(VK_MEDIA_NEXT)),
+        new WindowsAction(Loc.Pick("Multimédia: Anterior", "Media: Previous"), Key(VK_MEDIA_PREV)),
         new WindowsAction("Volume +", Key(VK_VOLUME_UP)),
         new WindowsAction("Volume -", Key(VK_VOLUME_DOWN)),
-        new WindowsAction("Silenciar", Key(VK_VOLUME_MUTE)),
+        new WindowsAction(Loc.Pick("Silenciar", "Mute"), Key(VK_VOLUME_MUTE)),
     };
 
     private static string Key(int vk) => KeyPrefix + vk.ToString(CultureInfo.InvariantCulture);
@@ -59,7 +59,7 @@ public static class WindowsActions
         {
             if (string.Equals(action.Code, normalized, StringComparison.OrdinalIgnoreCase)) return action;
         }
-        return new WindowsAction($"Personalizado ({normalized})", normalized);
+        return new WindowsAction(Loc.Pick($"Personalizado ({normalized})", $"Custom ({normalized})"), normalized);
     }
 
     /// <summary>Parses "combo_A+B+C" into virtual keys; returns false for anything else or invalid codes.</summary>

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Threading.Tasks;
@@ -200,7 +200,7 @@ public class BluetoothForm : Form
             _cachedDevices = await Task.Run(() => BluetoothManager.GetBluetoothDevices(issueInquiry, 4));
             PopulateList();
             UpdateRadioBanner();
-            SetBusy(false, overrideStatus ?? $"{_listDevices.Items.Count} device(s)");
+            SetBusy(false, overrideStatus ?? Loc.Pick($"{_listDevices.Items.Count} dispositivo(s)", $"{_listDevices.Items.Count} device(s)"));
         }
         catch (Exception ex)
         {
@@ -248,7 +248,7 @@ public class BluetoothForm : Form
         if (sel == null || _busy) return;
 
         IntPtr hwnd = Handle;
-        SetBusy(true, $"A emparelhar {sel.Name}...");
+        SetBusy(true, Loc.Pick($"A emparelhar {sel.Name}...", $"Pairing {sel.Name}..."));
         try
         {
             var (ok, msg) = await Task.Run(() => BluetoothManager.PairAndConnect(sel.Address, hwnd));
@@ -261,7 +261,7 @@ public class BluetoothForm : Form
             }
             else
             {
-                MessageBox.Show(this, msg + "\r\n\r\nSe o comando estiver em modo Sync, tente também 'Definições BT do Windows'.", "Bluetooth", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(this, msg + Loc.Pick("\r\n\r\nSe o comando estiver em modo Sync, tente também 'Definições BT do Windows'.", "\r\n\r\nIf the controller is in Sync mode, also try 'Windows BT settings'."), "Bluetooth", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             SetBusy(false, msg);
             await RefreshDevicesAsync(issueInquiry: false, overrideStatus: msg);
@@ -269,7 +269,7 @@ public class BluetoothForm : Form
         catch (Exception ex)
         {
             SetBusy(false, ex.Message);
-            MessageBox.Show(this, ex.ToString(), "Erro Bluetooth", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show(this, ex.ToString(), Loc.Pick("Erro Bluetooth", "Bluetooth error"), MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 
@@ -278,11 +278,11 @@ public class BluetoothForm : Form
         BluetoothDeviceEntry sel = SelectedDevice;
         if (sel == null || _busy) return;
 
-        SetBusy(true, $"A reconectar HID {sel.Name}...");
+        SetBusy(true, Loc.Pick($"A reconectar HID {sel.Name}...", $"Reconnecting HID {sel.Name}..."));
         try
         {
             var (ok, msg) = await Task.Run(() => BluetoothManager.ReconnectHidService(sel.Address));
-            Program.mgr?.form?.AppendTextBox($"[BT] Reconnect {sel.Name}: {msg}\r\n");
+            Program.mgr?.form?.AppendTextBox(Loc.Pick($"[BT] Reconectar {sel.Name}: {msg}\r\n", $"[BT] Reconnect {sel.Name}: {msg}\r\n"));
             if (ok)
             {
                 await Task.Delay(600);
@@ -294,7 +294,7 @@ public class BluetoothForm : Form
         catch (Exception ex)
         {
             SetBusy(false, ex.Message);
-            MessageBox.Show(this, ex.Message, "Erro Bluetooth", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show(this, ex.Message, Loc.Pick("Erro Bluetooth", "Bluetooth error"), MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 
@@ -305,20 +305,20 @@ public class BluetoothForm : Form
 
         // Guided repair: clearing the Windows pairing only helps if the controller is ready to pair again.
         DialogResult go = MessageBox.Show(this,
-            $"Reparar ligação de \"{sel.Name}\":\r\n\r\n" +
-            "1. Desligue o cabo USB do comando.\r\n" +
-            "2. Mantenha premido o botão Sync (topo, junto à porta USB-C) até as luzes correrem.\r\n" +
-            "3. Carregue em OK nos próximos segundos.\r\n\r\n" +
-            "O emparelhamento antigo no Windows será apagado e feito de novo.",
-            "Reparar Ligação (Limpar Cache + Reemparelhar)", MessageBoxButtons.OKCancel, MessageBoxIcon.Information);
+            Loc.Pick($"Reparar ligação de \"{sel.Name}\":\r\n\r\n", $"Repair connection of \"{sel.Name}\":\r\n\r\n") +
+            Loc.Pick("1. Desligue o cabo USB do comando.\r\n", "1. Unplug the controller's USB cable.\r\n") +
+            Loc.Pick("2. Mantenha premido o botão Sync (topo, junto à porta USB-C) até as luzes correrem.\r\n", "2. Hold the Sync button (top, next to the USB-C port) until the lights run.\r\n") +
+            Loc.Pick("3. Carregue em OK nos próximos segundos.\r\n\r\n", "3. Press OK within a few seconds.\r\n\r\n") +
+            Loc.Pick("O emparelhamento antigo no Windows será apagado e feito de novo.", "The old Windows pairing will be removed and redone."),
+            Loc.Pick("Reparar Ligação (Limpar Cache + Reemparelhar)", "Repair Connection (Clear Cache + Re-pair)"), MessageBoxButtons.OKCancel, MessageBoxIcon.Information);
         if (go != DialogResult.OK) return;
 
         IntPtr hwnd = Handle;
-        SetBusy(true, $"A reparar ligação {sel.Name}...");
+        SetBusy(true, Loc.Pick($"A reparar ligação {sel.Name}...", $"Repairing connection {sel.Name}..."));
         try
         {
             var (ok, msg) = await Task.Run(() => BluetoothManager.RepairDeviceConnection(sel.Address, hwnd));
-            Program.mgr?.form?.AppendTextBox($"[BT] Repair {sel.Name}: {msg}\r\n");
+            Program.mgr?.form?.AppendTextBox(Loc.Pick($"[BT] Reparar {sel.Name}: {msg}\r\n", $"[BT] Repair {sel.Name}: {msg}\r\n"));
             if (ok)
             {
                 await Task.Delay(700);
@@ -326,8 +326,8 @@ public class BluetoothForm : Form
             }
             else
             {
-                MessageBox.Show(this, msg + "\r\n\r\nSe continuar a falhar, use 'Definições BT do Windows' → Adicionar dispositivo.",
-                    "Reparar Ligação", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(this, msg + Loc.Pick("\r\n\r\nSe continuar a falhar, use 'Definições BT do Windows' → Adicionar dispositivo.", "\r\n\r\nIf it keeps failing, use 'Windows BT settings' → Add device."),
+                    Loc.Pick("Reparar Ligação", "Repair Connection"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             SetBusy(false, msg);
             await RefreshDevicesAsync(issueInquiry: false, overrideStatus: msg);
@@ -335,7 +335,7 @@ public class BluetoothForm : Form
         catch (Exception ex)
         {
             SetBusy(false, ex.Message);
-            MessageBox.Show(this, ex.Message, "Erro Bluetooth", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show(this, ex.Message, Loc.Pick("Erro Bluetooth", "Bluetooth error"), MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 
@@ -344,11 +344,11 @@ public class BluetoothForm : Form
         BluetoothDeviceEntry sel = SelectedDevice;
         if (sel == null || _busy) return;
 
-        SetBusy(true, $"A remover {sel.Name}...");
+        SetBusy(true, Loc.Pick($"A remover {sel.Name}...", $"Removing {sel.Name}..."));
         try
         {
             var (_, msg) = await Task.Run(() => BluetoothManager.UnpairDevice(sel.Address));
-            Program.mgr?.form?.AppendTextBox($"[BT] Unpair {sel.Name}: {msg}\r\n");
+            Program.mgr?.form?.AppendTextBox(Loc.Pick($"[BT] Remover {sel.Name}: {msg}\r\n", $"[BT] Unpair {sel.Name}: {msg}\r\n"));
             SetBusy(false, msg);
             await RefreshDevicesAsync(issueInquiry: false, overrideStatus: msg);
         }

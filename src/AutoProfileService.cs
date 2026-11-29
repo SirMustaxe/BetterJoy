@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
@@ -66,7 +66,7 @@ public sealed class AutoProfileService : IDisposable
                 if (_autoAppliedId == null) _restoreTo = ProfileManager.ActiveProfile;
                 _autoAppliedId = match.Id;
                 _form.ActivateProfileFromController(match, persist: false);
-                _form.AppendTextBox($"Auto-perfil: {exe} -> {match.Name}\r\n");
+                _form.AppendTextBox(Loc.Pick($"Auto-perfil: {exe} -> {match.Name}\r\n", $"Auto-profile: {exe} -> {match.Name}\r\n"));
                 Notifications.ProfileChanged(null, $"{match.Name} ({exe})");
             }
             else
@@ -88,7 +88,7 @@ public sealed class AutoProfileService : IDisposable
         _restoreTo = null;
         if (restore == null) return;
         _form.ActivateProfileFromController(restore, persist: false);
-        _form.AppendTextBox($"Auto-perfil: reposto {restore.Name}\r\n");
+        _form.AppendTextBox(Loc.Pick($"Auto-perfil: reposto {restore.Name}\r\n", $"Auto-profile: restored {restore.Name}\r\n"));
     }
 
     private static ControllerProfile FindProfileForApp(string exe)

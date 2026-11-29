@@ -60,7 +60,7 @@ internal static class Program
         using Mutex mutex = new(initiallyOwned: false, "Global\\" + appGuid);
         if (!mutex.WaitOne(0, exitContext: false))
         {
-            MessageBox.Show("BetterJoy is already running.", "BetterJoy");
+            MessageBox.Show(Loc.Pick("O BetterJoy já está aberto.", "BetterJoy is already running."), "BetterJoy");
             return;
         }
 
@@ -86,13 +86,13 @@ internal static class Program
             int restored = HidHideHelper.RestoreStaleHiddenDevices();
             if (restored > 0)
             {
-                form?.AppendTextBox($"HidHide: {restored} dispositivo(s) da sessão anterior voltaram a ficar visíveis.\r\n");
+                form?.AppendTextBox(Loc.Pick($"HidHide: {restored} dispositivo(s) da sessão anterior voltaram a ficar visíveis.\r\n", $"HidHide: {restored} device(s) from the previous session are visible again.\r\n"));
             }
         }
 
         if (useHIDG)
         {
-            form?.AppendTextBox("HidGuardian is enabled.\r\n");
+            form?.AppendTextBox(Loc.Pick("HidGuardian ativa.\r\n", "HidGuardian is enabled.\r\n"));
             try
             {
                 using var scProc = Process.Start(new ProcessStartInfo("sc.exe", "start \"HidCerberus Service\"")
@@ -104,7 +104,7 @@ internal static class Program
             }
             catch
             {
-                form?.AppendTextBox("Unable to start HidGuardian - continuing without it.\r\n");
+                form?.AppendTextBox(Loc.Pick("Não foi possível iniciar a HidGuardian; a continuar sem ela.\r\n", "Unable to start HidGuardian - continuing without it.\r\n"));
                 useHIDG = false;
             }
 
@@ -128,11 +128,11 @@ internal static class Program
             }
             catch (VigemBusNotFoundException)
             {
-                form?.AppendTextBox("ViGEmBus driver not found. Install ViGEmBus from the Drivers folder.\r\n");
+                form?.AppendTextBox(Loc.Pick("Driver ViGEmBus não encontrado. Instale-o a partir da pasta Drivers.\r\n", "ViGEmBus driver not found. Install ViGEmBus from the Drivers folder.\r\n"));
             }
             catch (Exception ex)
             {
-                form?.AppendTextBox($"Could not initialize ViGEmBus: {ex.Message}\r\n");
+                form?.AppendTextBox(Loc.Pick($"Não foi possível iniciar o ViGEmBus: {ex.Message}\r\n", $"Could not initialize ViGEmBus: {ex.Message}\r\n"));
             }
         }
 
@@ -141,7 +141,7 @@ internal static class Program
         if (radio.Available)
         {
             btMAC = radio.MacAddress;
-            form?.AppendTextBox($"Bluetooth adapter ready: {radio.Name} ({radio.FormattedMac})\r\n");
+            form?.AppendTextBox(Loc.Pick($"Adaptador Bluetooth pronto: {radio.Name} ({radio.FormattedMac})\r\n", $"Bluetooth adapter ready: {radio.Name} ({radio.FormattedMac})\r\n"));
         }
         else
         {
@@ -185,10 +185,10 @@ internal static class Program
         }
         catch (Exception ex)
         {
-            AppLog.Warn("Input", "Captura global de teclado/rato indisponível: atalhos de teclado para botões não vão funcionar", ex);
+            AppLog.Warn("Input", Loc.Pick("Captura global de teclado/rato indisponível: atalhos de teclado para botões não vão funcionar", "Global keyboard/mouse capture unavailable: keyboard shortcuts for buttons will not work"), ex);
         }
 
-        form?.AppendTextBox("All systems go.\r\n");
+        form?.AppendTextBox(Loc.Pick("Tudo pronto.\r\n", "All systems go.\r\n"));
     }
 
     private static void Mouse_MouseEvent(object sender, EventSourceEventArgs<MouseEvent> e)

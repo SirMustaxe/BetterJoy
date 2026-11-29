@@ -91,7 +91,7 @@ public class JoyconManager
             if (form != null && !form.IsDisposed && form.IsHandleCreated)
             {
                 form.ClearControllerSlot(item);
-                form.AppendTextBox($"Removed dropped controller ({item.DisplayName}). Ready to reconnect.\r\n");
+                form.AppendTextBox(Loc.Pick($"Comando removido ({item.DisplayName}). Pronto a voltar a ligar.\r\n", $"Removed dropped controller ({item.DisplayName}). Ready to reconnect.\r\n"));
             }
             Notifications.ControllerDisconnected(item.DisplayName);
         }
@@ -241,19 +241,19 @@ public class JoyconManager
                 {
                     case product_l:
                         left = true;
-                        form?.AppendTextBox($"Left Joy-Con connected ({transport}).\r\n");
+                        form?.AppendTextBox(Loc.Pick($"Joy-Con esquerdo ligado ({transport}).\r\n", $"Left Joy-Con connected ({transport}).\r\n"));
                         break;
                     case product_r:
                         left = false;
-                        form?.AppendTextBox($"Right Joy-Con connected ({transport}).\r\n");
+                        form?.AppendTextBox(Loc.Pick($"Joy-Con direito ligado ({transport}).\r\n", $"Right Joy-Con connected ({transport}).\r\n"));
                         break;
                     case product_pro:
                         left = true;
-                        form?.AppendTextBox($"Pro Controller connected ({transport}).\r\n");
+                        form?.AppendTextBox(Loc.Pick($"Pro Controller ligado ({transport}).\r\n", $"Pro Controller connected ({transport}).\r\n"));
                         break;
                     case product_snes:
                         left = true;
-                        form?.AppendTextBox($"SNES Controller connected ({transport}).\r\n");
+                        form?.AppendTextBox(Loc.Pick($"Comando SNES ligado ({transport}).\r\n", $"SNES Controller connected ({transport}).\r\n"));
                         break;
                 }
 
@@ -267,7 +267,7 @@ public class JoyconManager
                     }
                     catch
                     {
-                        form?.AppendTextBox("Unable to add controller to HidGuardian block-list.\r\n");
+                        form?.AppendTextBox(Loc.Pick("Não foi possível adicionar o comando à lista da HidGuardian.\r\n", "Unable to add controller to HidGuardian block-list.\r\n"));
                     }
                 }
 
@@ -350,9 +350,9 @@ public class JoyconManager
             if (item.state != Joycon.state_.NOT_ATTACHED) continue;
 
             try { item.out_xbox?.Connect(); }
-            catch (Exception ex) { AppLog.Warn("ViGEm", $"{item.DisplayName}: não foi possível criar o comando virtual Xbox 360", ex); }
+            catch (Exception ex) { AppLog.Warn("ViGEm", Loc.Pick($"{item.DisplayName}: não foi possível criar o comando virtual Xbox 360", $"{item.DisplayName}: could not create the virtual Xbox 360 pad"), ex); }
             try { item.out_ds4?.Connect(); }
-            catch (Exception ex) { AppLog.Warn("ViGEm", $"{item.DisplayName}: não foi possível criar o comando virtual DS4", ex); }
+            catch (Exception ex) { AppLog.Warn("ViGEm", Loc.Pick($"{item.DisplayName}: não foi possível criar o comando virtual DS4", $"{item.DisplayName}: could not create the virtual DS4 pad"), ex); }
 
             try
             {
@@ -360,7 +360,7 @@ public class JoyconManager
             }
             catch (Exception ex)
             {
-                AppLog.Warn("HID", $"{item.DisplayName}: falha a iniciar o comando; vai ser removido e tentado de novo", ex);
+                AppLog.Warn("HID", Loc.Pick($"{item.DisplayName}: falha a iniciar o comando; vai ser removido e tentado de novo", $"{item.DisplayName}: failed to start the controller; it will be removed and retried"), ex);
                 item.state = Joycon.state_.DROPPED;
                 continue;
             }
@@ -407,8 +407,8 @@ public class JoyconManager
         bool justHitCeiling = delayMs == OpenBackoffMaxMs && BackoffDelayMs(failures - 1) < OpenBackoffMaxMs;
         if (failures == 1 || justHitCeiling)
         {
-            form?.AppendTextBox($"Unable to open HID path ({transport}) - close conflicting apps (e.g. Steam, DS4Windows) " +
-                                $"or check permissions. Retrying every {delayMs / 1000}s.\r\n");
+            form?.AppendTextBox(Loc.Pick($"Não foi possível abrir o comando ({transport}) — feche apps em conflito (ex.: Steam, DS4Windows) ", $"Unable to open HID path ({transport}) - close conflicting apps (e.g. Steam, DS4Windows) ") +
+                                Loc.Pick($"ou verifique as permissões. Nova tentativa a cada {delayMs / 1000}s.\r\n", $"or check permissions. Retrying every {delayMs / 1000}s.\r\n"));
         }
     }
 

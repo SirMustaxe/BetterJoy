@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Threading.Tasks;
@@ -44,7 +44,7 @@ public class ControllerInfoForm : Form
         // Left Telemetry Card
         var grpInfo = new GroupBox
         {
-            Text = "Hardware & Bateria",
+            Text = Loc.Pick("Hardware & Bateria", "Hardware & Battery"),
             Location = new Point(12, 12),
             Size = new Size(320, 404)
         };
@@ -64,7 +64,7 @@ public class ControllerInfoForm : Form
             Font = new Font("Segoe UI", 9f)
         };
 
-        var lblColors = new Label { Text = "Cores SPI:", Location = new Point(12, 210), AutoSize = true };
+        var lblColors = new Label { Text = Loc.Pick("Cores SPI:", "SPI colors:"), Location = new Point(12, 210), AutoSize = true };
         _pnlShellColor = new Panel { Location = new Point(92, 208), Size = new Size(28, 20), BorderStyle = BorderStyle.FixedSingle };
         _pnlBtnColor = new Panel { Location = new Point(126, 208), Size = new Size(28, 20), BorderStyle = BorderStyle.FixedSingle };
 
@@ -97,7 +97,7 @@ public class ControllerInfoForm : Form
         // Right Live Tester Card
         var grpLive = new GroupBox
         {
-            Text = "Estado em Tempo Real (Analógicos, Botões, Giroscópio)",
+            Text = Loc.Pick("Estado em Tempo Real (Analógicos, Botões, Giroscópio)", "Live State (Sticks, Buttons, Gyro)"),
             Location = new Point(342, 12),
             Size = new Size(406, 404)
         };
@@ -135,7 +135,7 @@ public class ControllerInfoForm : Form
         });
 
         // Bottom Actions
-        var btnRumble = new Button { Text = "Testar Vibração", Location = new Point(12, 428), Size = new Size(130, 34), UseVisualStyleBackColor = true };
+        var btnRumble = new Button { Text = Loc.Pick("Testar Vibração", "Test Rumble"), Location = new Point(12, 428), Size = new Size(130, 34), UseVisualStyleBackColor = true };
         btnRumble.Click += async (_, _) =>
         {
             _joycon.SetRumble(160f, 320f, 0.85f);
@@ -143,15 +143,15 @@ public class ControllerInfoForm : Form
             _joycon.SetRumble(160f, 320f, 0f);
         };
 
-        var btnRecenter = new Button { Text = "Recentrar Gyro", Location = new Point(150, 428), Size = new Size(120, 34), UseVisualStyleBackColor = true };
+        var btnRecenter = new Button { Text = Loc.Pick("Recentrar Gyro", "Recenter Gyro"), Location = new Point(150, 428), Size = new Size(120, 34), UseVisualStyleBackColor = true };
         btnRecenter.Click += (_, _) => _joycon.RecenterGyro();
 
-        var btnCalibrate = new Button { Text = "Calibrar...", Location = new Point(278, 428), Size = new Size(110, 34), UseVisualStyleBackColor = true };
+        var btnCalibrate = new Button { Text = Loc.Pick("Calibrar...", "Calibrate..."), Location = new Point(278, 428), Size = new Size(110, 34), UseVisualStyleBackColor = true };
         btnCalibrate.Click += (_, _) => new CalibrateForm(_joycon).ShowDialog(this);
 
         var btnPowerOff = new Button
         {
-            Text = "Desligar Comando (Poupar Bateria)",
+            Text = Loc.Pick("Desligar Comando (Poupar Bateria)", "Power Off Controller (Save Battery)"),
             Location = new Point(396, 428),
             Size = new Size(235, 34),
             BackColor = Color.FromArgb(195, 55, 55),
@@ -170,7 +170,7 @@ public class ControllerInfoForm : Form
         btnClose.Click += (_, _) => Close();
 
         // Per-controller profile (pinned by serial/MAC); "global" follows the main window's profile.
-        var lblProfile = new Label { Text = "Perfil deste comando:", Location = new Point(12, 476), AutoSize = true };
+        var lblProfile = new Label { Text = Loc.Pick("Perfil deste comando:", "This controller's profile:"), Location = new Point(12, 476), AutoSize = true };
         var cmbProfile = BuildProfileSelector(new Point(150, 472));
 
         _diagnostics = new ControllerDiagnosticsPanel(_joycon) { Location = new Point(12, 506), Size = new Size(736, 108) };
@@ -192,7 +192,7 @@ public class ControllerInfoForm : Form
         RefreshView();
     }
 
-    private const string FollowGlobalLabel = "(Seguir perfil global)";
+    private static string FollowGlobalLabel => Loc.Pick("(Seguir perfil global)", "(Follow global profile)");
 
     private ComboBox BuildProfileSelector(Point location)
     {
@@ -217,7 +217,7 @@ public class ControllerInfoForm : Form
             ProfileManager.AssignProfile(_joycon.serial_number, chosen);
             Program.mgr?.ApplyEffectiveProfile(_joycon);
             Program.mgr?.form?.AppendTextBox(
-                $"{_joycon.DisplayName}: {(chosen == null ? "segue o perfil global" : "perfil fixo " + chosen.Name)}\r\n");
+                $"{_joycon.DisplayName}: {(chosen == null ? Loc.Pick("segue o perfil global", "follows the global profile") : Loc.Pick("perfil fixo ", "pinned profile ") + chosen.Name)}\r\n");
         };
         return combo;
     }
@@ -227,7 +227,7 @@ public class ControllerInfoForm : Form
         if (_joycon.state <= Joycon.state_.DROPPED)
         {
             _refreshTimer.Stop();
-            _lblBattery.Text = "Estado: Desligado / Desconectado";
+            _lblBattery.Text = Loc.Pick("Estado: Desligado / Desconectado", "State: Off / Disconnected");
             return;
         }
 
@@ -239,26 +239,26 @@ public class ControllerInfoForm : Form
             $"VID / PID: 0x{t.VendorId:X4} : 0x{t.ProductId:X4}\r\n" +
             $"MAC: {t.MacAddress}\r\n" +
             $"Serial: {(string.IsNullOrEmpty(t.SerialNumber) ? "-" : t.SerialNumber)}\r\n" +
-            $"Firmware: {(string.IsNullOrEmpty(t.FirmwareVersion) ? "N/D" : t.FirmwareVersion)}\r\n" +
-            $"3.ª Marca: {(t.IsThirdParty ? "Sim" : "Não (Nativo)")}\r\n" +
-            $"Saída Windows: {t.VirtualOutputType}\r\n" +
-            $"Perfil Ativo: {t.ActiveProfileName}";
+            $"Firmware: {(string.IsNullOrEmpty(t.FirmwareVersion) ? Loc.Pick("N/D", "N/A") : t.FirmwareVersion)}\r\n" +
+            Loc.Pick("3.ª Marca: ", "3rd party: ") + (t.IsThirdParty ? Loc.Pick("Sim", "Yes") : Loc.Pick("Não (Nativo)", "No (Native)")) + "\r\n" +
+            Loc.Pick($"Saída Windows: {t.VirtualOutputType}\r\n", $"Windows output: {t.VirtualOutputType}\r\n") +
+            Loc.Pick($"Perfil Ativo: {t.ActiveProfileName}", $"Active profile: {t.ActiveProfileName}");
 
         _pnlShellColor.BackColor = t.BodyColor.IsEmpty ? SystemColors.Control : t.BodyColor;
         _pnlBtnColor.BackColor = t.ButtonsColor.IsEmpty ? SystemColors.Control : t.ButtonsColor;
 
-        string chg = t.IsCharging ? " (A carregar ⚡)" : " (A usar bateria)";
-        _lblBattery.Text = $"Bateria: {t.BatteryPercent}%{chg} [nível {t.BatteryRaw}/4]";
+        string chg = t.IsCharging ? Loc.Pick(" (A carregar ⚡)", " (Charging ⚡)") : Loc.Pick(" (A usar bateria)", " (On battery)");
+        _lblBattery.Text = Loc.Pick($"Bateria: {t.BatteryPercent}%{chg} [nível {t.BatteryRaw}/4]", $"Battery: {t.BatteryPercent}%{chg} [level {t.BatteryRaw}/4]");
         _pbBattery.Value = Math.Clamp(t.BatteryPercent, 0, 100);
 
         _lblStats.Text =
-            $"Estado HID: {t.StateName}\r\n" +
-            $"Taxa de Relatórios: {t.PacketRateHz} Hz\r\n" +
-            $"Total de Pacotes: {t.PacketCounter:N0}\r\n" +
+            Loc.Pick($"Estado HID: {t.StateName}\r\n", $"HID state: {t.StateName}\r\n") +
+            Loc.Pick($"Taxa de Relatórios: {t.PacketRateHz} Hz\r\n", $"Report rate: {t.PacketRateHz} Hz\r\n") +
+            Loc.Pick($"Total de Pacotes: {t.PacketCounter:N0}\r\n", $"Total packets: {t.PacketCounter:N0}\r\n") +
             $"Deadzone L/R: {t.DeadzoneLeft} / {t.DeadzoneRight}";
 
-        _lblStickL.Text = $"Esq: ({t.StickLeft[0]:F2}, {t.StickLeft[1]:F2})\r\nRaw: {t.RawStickLeft[0]}, {t.RawStickLeft[1]}";
-        _lblStickR.Text = $"Dir: ({t.StickRight[0]:F2}, {t.StickRight[1]:F2})\r\nRaw: {t.RawStickRight[0]}, {t.RawStickRight[1]}";
+        _lblStickL.Text = Loc.Pick($"Esq: ({t.StickLeft[0]:F2}, {t.StickLeft[1]:F2})\r\nRaw: {t.RawStickLeft[0]}, {t.RawStickLeft[1]}", $"L: ({t.StickLeft[0]:F2}, {t.StickLeft[1]:F2})\r\nRaw: {t.RawStickLeft[0]}, {t.RawStickLeft[1]}");
+        _lblStickR.Text = Loc.Pick($"Dir: ({t.StickRight[0]:F2}, {t.StickRight[1]:F2})\r\nRaw: {t.RawStickRight[0]}, {t.RawStickRight[1]}", $"R: ({t.StickRight[0]:F2}, {t.StickRight[1]:F2})\r\nRaw: {t.RawStickRight[0]}, {t.RawStickRight[1]}");
         _picStickL.Invalidate();
         _picStickR.Invalidate();
 
@@ -272,7 +272,7 @@ public class ControllerInfoForm : Form
         {
             if (t.Buttons[i]) pressed.Add(names[i]);
         }
-        _lblButtons.Text = "Botões premidos:\r\n" + (pressed.Count > 0 ? string.Join(", ", pressed) : "(nenhum)");
+        _lblButtons.Text = Loc.Pick("Botões premidos:\r\n", "Pressed buttons:\r\n") + (pressed.Count > 0 ? string.Join(", ", pressed) : Loc.Pick("(nenhum)", "(none)"));
         _diagnostics.UpdateFrom(t);
     }
 

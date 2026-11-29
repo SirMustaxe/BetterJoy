@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
@@ -212,12 +212,12 @@ public static class ProfileManager
                 }
                 else
                 {
-                    AppLog.Warn("Profiles", $"Perfil '{Path.GetFileName(file)}' ignorado: falta o campo \"Name\"");
+                    AppLog.Warn("Profiles", Loc.Pick($"Perfil '{Path.GetFileName(file)}' ignorado: falta o campo \"Name\"", $"Profile '{Path.GetFileName(file)}' skipped: missing \"Name\""));
                 }
             }
             catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)
             {
-                AppLog.Warn("Profiles", $"Perfil '{Path.GetFileName(file)}' ignorado: JSON inválido ou ficheiro ilegível", ex);
+                AppLog.Warn("Profiles", Loc.Pick($"Perfil '{Path.GetFileName(file)}' ignorado: JSON inválido ou ficheiro ilegível", $"Profile '{Path.GetFileName(file)}' skipped: invalid JSON or unreadable file"), ex);
             }
         }
 
@@ -425,7 +425,7 @@ public static class ProfileManager
         }
         catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)
         {
-            AppLog.Warn("Calibration", "'calibration.json' inválido: calibrações guardadas não foram carregadas", ex);
+            AppLog.Warn("Calibration", Loc.Pick("'calibration.json' inválido: calibrações guardadas não foram carregadas", "Invalid 'calibration.json': saved calibrations were not loaded"), ex);
         }
     }
 }

@@ -110,7 +110,7 @@ public partial class MainForm : Form
         _lblHidHideStatus = new Label { Location = new Point(368, 5), Size = new Size(84, 16), Font = new Font("Segoe UI", 8f), AutoEllipsis = true, Cursor = Cursors.Hand };
         _lblHidHideStatus.Click += (_, _) => MessageBox.Show(this,
             ConflictDetector.BuildReport(ConflictDetector.FindRunningConflicts()),
-            "Diagnóstico de conflitos", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            Loc.Pick("Diagnóstico de conflitos", "Conflict diagnostics"), MessageBoxButtons.OK, MessageBoxIcon.Information);
         statusBar.Controls.AddRange(new Control[] { _lblBtStatus, _lblVigemStatus, _lblUdpStatus, _lblHidHideStatus });
 
         // Profile selector bar
@@ -125,7 +125,7 @@ public partial class MainForm : Form
         _cmbProfiles = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Location = new Point(56, 4), Size = new Size(180, 23) };
         _cmbProfiles.SelectedIndexChanged += (_, _) => OnProfileSelected();
 
-        var btnEditProfile = new Button { Text = "Editar", Location = new Point(240, 4), Size = new Size(58, 23), UseVisualStyleBackColor = true };
+        var btnEditProfile = new Button { Text = Loc.Pick("Editar", "Edit"), Location = new Point(240, 4), Size = new Size(58, 23), UseVisualStyleBackColor = true };
         btnEditProfile.Click += (_, _) => EditSelectedProfile();
 
         var btnSaveProfile = new Button { Text = Loc.T("profile_save"), Location = new Point(302, 4), Size = new Size(72, 23), UseVisualStyleBackColor = true };
@@ -265,7 +265,7 @@ public partial class MainForm : Form
         miRecenter.Click += (_, _) =>
         {
             _contextTarget?.RecenterGyro();
-            AppendTextBox("Gyro recentered.\r\n");
+            AppendTextBox(Loc.Pick("Giroscópio recentrado.\r\n", "Gyro recentered.\r\n"));
         };
         var miCal = new ToolStripMenuItem(Loc.T("ctx_calibrate"));
         miCal.Click += (_, _) => { if (_contextTarget != null) new CalibrateForm(_contextTarget).ShowDialog(this); };
@@ -364,11 +364,11 @@ public partial class MainForm : Form
         {
             Location = new Point(12, 416),
             AutoSize = true,
-            Text = "Auto-perfis por jogo",
+            Text = Loc.Pick("Auto-perfis por jogo", "Auto-profiles per game"),
             Checked = AppSettings.GetBool("AutoProfiles", true),
             UseVisualStyleBackColor = true
         };
-        btnTip.SetToolTip(_autoProfilesBox, "Troca de perfil ao focar um jogo listado no perfil (Editar → Auto-ativar nestas apps).");
+        btnTip.SetToolTip(_autoProfilesBox, Loc.Pick("Troca de perfil ao focar um jogo listado no perfil (Editar → Auto-ativar nestas apps).", "Switches profile when a game listed in a profile is focused (Edit → Auto-activate in these apps)."));
         _autoProfilesBox.CheckedChanged += (_, _) =>
         {
             AppSettings.SetAndSave("AutoProfiles", _autoProfilesBox.Checked.ToString().ToLowerInvariant());
@@ -379,17 +379,17 @@ public partial class MainForm : Form
         {
             Location = new Point(150, 416),
             AutoSize = true,
-            Text = "Ocultar comando (HidHide)",
+            Text = Loc.Pick("Ocultar comando (HidHide)", "Hide controller (HidHide)"),
             Checked = AppSettings.GetBool("AutoHideWithHidHide", false),
             UseVisualStyleBackColor = true
         };
-        btnTip.SetToolTip(_autoHideBox, "Esconde o comando físico de outras apps (Steam, jogos) para evitar input duplicado. " +
-                                        "Requer HidHide e normalmente executar o BetterJoy como administrador.");
+        btnTip.SetToolTip(_autoHideBox, Loc.Pick("Esconde o comando físico de outras apps (Steam, jogos) para evitar input duplicado. ", "Hides the physical controller from other apps (Steam, games) to avoid double input. ") +
+                                        Loc.Pick("Requer HidHide e normalmente executar o BetterJoy como administrador.", "Requires HidHide and usually running BetterJoy as administrator."));
         _autoHideBox.CheckedChanged += (_, _) =>
         {
             if (_autoHideBox.Checked && !HidHideHelper.IsInstalled())
             {
-                MessageBox.Show(this, "O HidHide não está instalado. Use o botão HidHide para o descarregar.",
+                MessageBox.Show(this, Loc.Pick("O HidHide não está instalado. Use o botão HidHide para o descarregar.", "HidHide is not installed. Use the HidHide button to download it."),
                     "HidHide", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 _autoHideBox.Checked = false;
                 return;
@@ -397,8 +397,8 @@ public partial class MainForm : Form
             AppSettings.SetAndSave("AutoHideWithHidHide", _autoHideBox.Checked.ToString().ToLowerInvariant());
             if (!_autoHideBox.Checked) Task.Run(HidHideHelper.UnhideAll);
             AppendTextBox(_autoHideBox.Checked
-                ? "Ocultação HidHide ligada: aplica-se aos comandos ligados a partir de agora.\r\n"
-                : "Ocultação HidHide desligada: comandos voltaram a estar visíveis.\r\n");
+                ? Loc.Pick("Ocultação HidHide ligada: aplica-se aos comandos ligados a partir de agora.\r\n", "HidHide hiding on: applies to controllers connected from now on.\r\n")
+                : Loc.Pick("Ocultação HidHide desligada: comandos voltaram a estar visíveis.\r\n", "HidHide hiding off: controllers are visible again.\r\n"));
             if (_autoHideBox.Checked && !Elevation.IsAdministrator()) OfferRestartAsAdministrator();
         };
 
@@ -406,7 +406,7 @@ public partial class MainForm : Form
         {
             Location = new Point(12, 440),
             AutoSize = true,
-            Text = "Arrancar com o Windows (na bandeja)",
+            Text = Loc.Pick("Arrancar com o Windows (na bandeja)", "Start with Windows (in tray)"),
             Checked = StartupManager.IsEnabled(),
             UseVisualStyleBackColor = true
         };
@@ -415,23 +415,23 @@ public partial class MainForm : Form
             string err = StartupManager.SetEnabled(_startWithWindowsBox.Checked);
             if (err != null)
             {
-                MessageBox.Show(this, err, "Arranque com o Windows", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(this, err, Loc.Pick("Arranque com o Windows", "Start with Windows"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         };
 
-        var btnBackup = new Button { Text = "Cópia de segurança ▾", Location = new Point(128, 464), Size = new Size(140, 24), UseVisualStyleBackColor = true };
+        var btnBackup = new Button { Text = Loc.Pick("Cópia de segurança ▾", "Backup ▾"), Location = new Point(128, 464), Size = new Size(140, 24), UseVisualStyleBackColor = true };
         ContextMenuStrip backupMenu = BuildBackupMenu();
         btnBackup.Click += (_, _) => backupMenu.Show(btnBackup, new Point(0, btnBackup.Height));
-        btnTip.SetToolTip(btnBackup, "Guardar ou restaurar todas as definições, perfis e calibrações num só ficheiro.");
+        btnTip.SetToolTip(btnBackup, Loc.Pick("Guardar ou restaurar todas as definições, perfis e calibrações num só ficheiro.", "Save or restore all settings, profiles and calibrations in one file."));
 
-        var btnNotifications = new Button { Text = "Notificações ▾", Location = new Point(12, 464), Size = new Size(110, 24), UseVisualStyleBackColor = true };
+        var btnNotifications = new Button { Text = Loc.Pick("Notificações ▾", "Notifications ▾"), Location = new Point(12, 464), Size = new Size(110, 24), UseVisualStyleBackColor = true };
         ContextMenuStrip notificationsMenu = BuildNotificationsMenu();
         btnNotifications.Click += (_, _) => notificationsMenu.Show(btnNotifications, new Point(0, btnNotifications.Height));
-        btnTip.SetToolTip(btnNotifications, "Escolher que notificações do Windows o BetterJoy mostra.");
+        btnTip.SetToolTip(btnNotifications, Loc.Pick("Escolher que notificações do Windows o BetterJoy mostra.", "Choose which Windows notifications BetterJoy shows."));
 
-        var lblTheme = new Label { Text = "Tema:", Location = new Point(300, 442), AutoSize = true, Font = new Font("Segoe UI", 8.2f) };
+        var lblTheme = new Label { Text = Loc.Pick("Tema:", "Theme:"), Location = new Point(300, 442), AutoSize = true, Font = new Font("Segoe UI", 8.2f) };
         var cmbTheme = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Location = new Point(342, 438), Size = new Size(126, 22), Font = new Font("Segoe UI", 8f) };
-        cmbTheme.Items.AddRange(new object[] { "Automático (Windows)", "Claro", "Escuro" });
+        cmbTheme.Items.AddRange(new object[] { Loc.Pick("Automático (Windows)", "Automatic (Windows)"), Loc.Pick("Claro", "Light"), Loc.Pick("Escuro", "Dark") });
         cmbTheme.SelectedIndex = (int)ThemeManager.Setting;
         cmbTheme.SelectedIndexChanged += (_, _) => ThemeManager.Setting = (AppTheme)cmbTheme.SelectedIndex;
 
@@ -647,7 +647,7 @@ public partial class MainForm : Form
         {
             _lblHidHideStatus.Text = ConflictDetector.ShortLabel(conflicts);
             _lblHidHideStatus.ForeColor = Color.FromArgb(200, 110, 0);
-            btnTip.SetToolTip(_lblHidHideStatus, "Clique para ver como resolver: " +
+            btnTip.SetToolTip(_lblHidHideStatus, Loc.Pick("Clique para ver como resolver: ", "Click to see how to fix: ") +
                 string.Join(", ", conflicts.Select(c => c.DisplayName)));
         }
         else
@@ -655,7 +655,7 @@ public partial class MainForm : Form
             bool hidHide = HidHideHelper.IsInstalled();
             _lblHidHideStatus.Text = hidHide ? "HidHide: OK" : "HidHide: --";
             _lblHidHideStatus.ForeColor = hidHide ? Color.FromArgb(25, 125, 55) : Color.FromArgb(110, 115, 125);
-            btnTip.SetToolTip(_lblHidHideStatus, "Clique para diagnóstico de conflitos e drivers.");
+            btnTip.SetToolTip(_lblHidHideStatus, Loc.Pick("Clique para diagnóstico de conflitos e drivers.", "Click for conflict and driver diagnostics."));
         }
 
         // Only labels whose colour was just (re)set above; adapting the same colour twice would wash it out.
@@ -843,9 +843,9 @@ public partial class MainForm : Form
         IReadOnlyList<InputConflict> startupConflicts = ConflictDetector.FindRunningConflicts();
         if (startupConflicts.Count > 0)
         {
-            AppendTextBox("Aviso: apps que podem causar input duplicado: " +
+            AppendTextBox(Loc.Pick("Aviso: apps que podem causar input duplicado: ", "Warning: apps that may cause double input: ") +
                           string.Join(", ", startupConflicts.Select(c => c.DisplayName)) +
-                          " (clique no aviso na barra de estado).\r\n");
+                          Loc.Pick(" (clique no aviso na barra de estado).\r\n", " (click the warning in the status bar).\r\n"));
         }
 
         AppLog.UiMessage += AppendTextBox;
@@ -988,7 +988,7 @@ public partial class MainForm : Form
 
         if (!AppSettings.SetAndSave(key, newVal))
         {
-            AppendTextBox("Error writing app settings.\r\n");
+            AppendTextBox(Loc.Pick("Erro ao gravar as definições.\r\n", "Error writing app settings.\r\n"));
             return;
         }
 
@@ -1043,7 +1043,7 @@ public partial class MainForm : Form
 
         if (!AppSettings.SaveBatch(updates))
         {
-            AppendTextBox("Error writing app settings.\r\n");
+            AppendTextBox(Loc.Pick("Erro ao gravar as definições.\r\n", "Error writing app settings.\r\n"));
             return;
         }
 

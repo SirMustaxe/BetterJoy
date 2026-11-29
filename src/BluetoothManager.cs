@@ -380,7 +380,7 @@ public static class BluetoothManager
             }
             catch (Exception ex) when (ex is ExternalException or InvalidOperationException or ArgumentException)
             {
-                AppLog.Warn("Bluetooth", "Falha a listar dispositivos Bluetooth; a lista pode estar incompleta", ex);
+                AppLog.Warn("Bluetooth", Loc.Pick("Falha a listar dispositivos Bluetooth; a lista pode estar incompleta", "Listing Bluetooth devices failed; the list may be incomplete"), ex);
             }
         }
 
@@ -407,7 +407,7 @@ public static class BluetoothManager
         IntPtr hRadio = OpenPrimaryRadio(out _);
         if (hRadio == IntPtr.Zero)
         {
-            return (false, "No Bluetooth radio found.");
+            return (false, Loc.Pick("Nenhum adaptador Bluetooth encontrado.", "No Bluetooth radio found."));
         }
 
         try
@@ -438,14 +438,14 @@ public static class BluetoothManager
             var repair = Authenticate(hRadio, address);
             if (!repair.Success)
             {
-                return (false, $"Old pairing removed, but re-pairing failed: {repair.Message} " +
-                               "Hold the Sync button on the controller until the LEDs run and try again.");
+                return (false, Loc.Pick($"Emparelhamento antigo removido, mas o novo falhou: {repair.Message} ", $"Old pairing removed, but re-pairing failed: {repair.Message} ") +
+                               Loc.Pick("Mantenha premido o botão Sync do comando até as luzes correrem e tente de novo.", "Hold the Sync button on the controller until the LEDs run and try again."));
             }
             return EnableHidAndWaitForConnection(hRadio, address);
         }
         catch (Exception ex)
         {
-            return (false, $"Pair exception: {ex.Message}");
+            return (false, Loc.Pick($"Erro no emparelhamento: {ex.Message}", $"Pair exception: {ex.Message}"));
         }
         finally
         {
@@ -492,12 +492,12 @@ public static class BluetoothManager
         uint svcErr = BluetoothSetServiceState(hRadio, ref devInfo, ref hidGuid, BLUETOOTH_SERVICE_ENABLE);
         if (!IsBenignResult(svcErr))
         {
-            return (false, $"BluetoothSetServiceState(ENABLE) failed (Win32 {svcErr}).");
+            return (false, Loc.Pick($"Não foi possível ativar o serviço HID (Win32 {svcErr}).", $"BluetoothSetServiceState(ENABLE) failed (Win32 {svcErr})."));
         }
 
         if (WaitForConnection(hRadio, address, ConnectTimeoutMs))
         {
-            return (true, "Paired & connected.");
+            return (true, Loc.Pick("Emparelhado e ligado.", "Paired & connected."));
         }
 
         // Windows sometimes registers the HID service without opening the channels; cycle it once.
@@ -506,11 +506,11 @@ public static class BluetoothManager
         BluetoothSetServiceState(hRadio, ref devInfo, ref hidGuid, BLUETOOTH_SERVICE_ENABLE);
         if (WaitForConnection(hRadio, address, ConnectTimeoutMs))
         {
-            return (true, "Paired & connected (after HID service restart).");
+            return (true, Loc.Pick("Emparelhado e ligado (após reiniciar o serviço HID).", "Paired & connected (after HID service restart)."));
         }
 
-        return (false, "Paired, but the controller did not connect. Press any button on it, " +
-                       "or hold Sync until the LEDs run and use 'Repair'.");
+        return (false, Loc.Pick("Emparelhado, mas o comando não ligou. Prima um botão do comando, ", "Paired, but the controller did not connect. Press any button on it, ") +
+                       Loc.Pick("ou mantenha o Sync premido até as luzes correrem e use 'Reparar'.", "or hold Sync until the LEDs run and use 'Repair'."));
     }
 
     /// <summary>
@@ -541,7 +541,7 @@ public static class BluetoothManager
         var winrt = TryPairViaWinRt(address);
         if (winrt.Success)
         {
-            return (true, $"Paired via WinRT ({winrt.Message}).");
+            return (true, Loc.Pick($"Emparelhado via WinRT ({winrt.Message}).", $"Paired via WinRT ({winrt.Message})."));
         }
 
         var win32 = AuthenticateWin32(hRadio, address);
@@ -591,7 +591,7 @@ public static class BluetoothManager
                 authErr = TryWin32Authenticate(hRadio, ref devInfo);
                 if (IsBenignResult(authErr) || ReadDeviceInfo(hRadio, address).fAuthenticated)
                 {
-                    return (true, attempt == 1 ? "Authenticated." : $"Authenticated (attempt {attempt}).");
+                    return (true, attempt == 1 ? Loc.Pick("Autenticado.", "Authenticated.") : Loc.Pick($"Autenticado (tentativa {attempt}).", $"Authenticated (attempt {attempt})."));
                 }
                 // ERROR_BUSY: Windows itself is mid-way through an auth/connect with this device. Wait and retry.
                 if (authErr != ERROR_BUSY) break;
@@ -599,7 +599,7 @@ public static class BluetoothManager
                 devInfo = ReadDeviceInfo(hRadio, address);
             }
 
-            return (false, $"Win32 auth failed ({authErr}).");
+            return (false, Loc.Pick($"Autenticação Win32 falhou ({authErr}).", $"Win32 auth failed ({authErr})."));
         }
         finally
         {
@@ -680,7 +680,7 @@ if ($devs) {{
     {
         if (!GetLocalRadioInfo().Available)
         {
-            return (false, "No Bluetooth radio available.");
+            return (false, Loc.Pick("Nenhum adaptador Bluetooth disponível.", "No Bluetooth radio available."));
         }
 
         string helper = Path.Combine(AppContext.BaseDirectory, PairHelperExe);
@@ -713,14 +713,14 @@ if ($devs) {{
             if (!proc.WaitForExit((PairHelperTimeoutSeconds + 10) * 1000))
             {
                 try { proc.Kill(); } catch (InvalidOperationException) { }
-                return (false, "Pair helper timed out.");
+                return (false, Loc.Pick("O emparelhamento excedeu o tempo limite.", "Pair helper timed out."));
             }
             bool ok = proc.ExitCode == 0 && output.StartsWith("OK:", StringComparison.Ordinal);
             return (ok, string.IsNullOrEmpty(output) ? $"Pair helper exit {proc.ExitCode}" : output);
         }
         catch (Exception ex)
         {
-            return (false, $"Pair helper failed: {ex.Message}");
+            return (false, Loc.Pick($"Falha no assistente de emparelhamento: {ex.Message}", $"Pair helper failed: {ex.Message}"));
         }
     }
 
@@ -831,7 +831,7 @@ exit 2";
         IntPtr hRadio = OpenPrimaryRadio(out _);
         if (hRadio == IntPtr.Zero)
         {
-            return (false, "No Bluetooth radio found.");
+            return (false, Loc.Pick("Nenhum adaptador Bluetooth encontrado.", "No Bluetooth radio found."));
         }
 
         try
@@ -844,7 +844,7 @@ exit 2";
             uint getErr = BluetoothGetDeviceInfo(hRadio, ref devInfo);
             if (getErr != 0)
             {
-                return (false, $"BluetoothGetDeviceInfo failed (Win32 {getErr}).");
+                return (false, Loc.Pick($"Não foi possível ler o dispositivo (Win32 {getErr}).", $"BluetoothGetDeviceInfo failed (Win32 {getErr})."));
             }
 
             Guid hidGuid = HumanInterfaceDeviceServiceClassUuid;
@@ -853,10 +853,10 @@ exit 2";
             uint enableErr = BluetoothSetServiceState(hRadio, ref devInfo, ref hidGuid, BLUETOOTH_SERVICE_ENABLE);
             if (enableErr != 0)
             {
-                return (false, $"BluetoothSetServiceState(ENABLE) failed (Win32 {enableErr}).");
+                return (false, Loc.Pick($"Não foi possível ativar o serviço HID (Win32 {enableErr}).", $"BluetoothSetServiceState(ENABLE) failed (Win32 {enableErr})."));
             }
 
-            return (true, "HID service cycled cleanly.");
+            return (true, Loc.Pick("Serviço HID reiniciado.", "HID service cycled cleanly."));
         }
         finally
         {
@@ -869,8 +869,8 @@ exit 2";
         ulong addr = address;
         uint err = BluetoothRemoveDevice(ref addr);
         return err == 0
-            ? (true, "Device removed from Windows Bluetooth cache.")
-            : (false, $"BluetoothRemoveDevice failed (Win32 {err}).");
+            ? (true, Loc.Pick("Dispositivo removido do Bluetooth do Windows.", "Device removed from Windows Bluetooth cache."))
+            : (false, Loc.Pick($"Não foi possível remover o dispositivo (Win32 {err}).", $"BluetoothRemoveDevice failed (Win32 {err})."));
     }
 
     public static void OpenWindowsBluetoothSettings()
@@ -881,7 +881,7 @@ exit 2";
         }
         catch (System.ComponentModel.Win32Exception ex)
         {
-            AppLog.Warn("Bluetooth", "Não foi possível abrir as Definições de Bluetooth do Windows", ex);
+            AppLog.Warn("Bluetooth", Loc.Pick("Não foi possível abrir as Definições de Bluetooth do Windows", "Could not open Windows Bluetooth settings"), ex);
         }
     }
 

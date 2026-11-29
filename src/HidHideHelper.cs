@@ -66,7 +66,7 @@ public static class HidHideHelper
         }
 
         var (code, output) = RunCli(cli, $"--app-reg \"{exePath}\"");
-        statusMessage = code == 0 ? "BetterJoy registered in HidHide whitelist." : $"HidHideCLI returned {code}: {output}";
+        statusMessage = code == 0 ? Loc.Pick("BetterJoy registado na whitelist do HidHide.", "BetterJoy registered in HidHide whitelist.") : $"HidHideCLI returned {code}: {output}";
         _whitelisted = code == 0;
         return code == 0;
     }
@@ -98,7 +98,7 @@ public static class HidHideHelper
             if (_hiddenIds.Contains(id)) return null;
             string cli = FindCliPath();
             var (code, output) = RunCli(cli, $"--dev-hide \"{id}\"");
-            if (code != 0) return $"HidHide: não foi possível ocultar o comando ({code}: {output}).";
+            if (code != 0) return Loc.Pick($"HidHide: não foi possível ocultar o comando ({code}: {output}).", $"HidHide: could not hide the controller ({code}: {output}).");
             RunCli(cli, "--cloak-on");
             _hiddenIds.Add(id);
             PersistHiddenIdsUnsafe();
@@ -184,7 +184,7 @@ public static class HidHideHelper
         }
         catch (System.ComponentModel.Win32Exception ex)
         {
-            AppLog.Warn("HidHide", "Não foi possível abrir o HidHide nem a página de download", ex);
+            AppLog.Warn("HidHide", Loc.Pick("Não foi possível abrir o HidHide nem a página de download", "Could not open HidHide or its download page"), ex);
         }
     }
 

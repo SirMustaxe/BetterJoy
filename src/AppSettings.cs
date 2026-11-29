@@ -228,7 +228,7 @@ public static class AppSettings
             }
             catch (Exception ex) when (ex is ConfigurationErrorsException or IOException or UnauthorizedAccessException)
             {
-                AppLog.Warn("AppSettings", "Não foi possível guardar as definições", ex);
+                AppLog.Warn("AppSettings", Loc.Pick("Não foi possível guardar as definições", "Could not save the settings"), ex);
                 return false;
             }
         }

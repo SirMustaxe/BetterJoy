@@ -350,7 +350,7 @@ public partial class Joycon
             if (isUSB)
             {
                 byte[] buf = new byte[64];
-                form?.AppendTextBox("Using USB connection.\r\n");
+                form?.AppendTextBox(Loc.Pick("Ligação por USB.\r\n", "Using USB connection.\r\n"));
                 if (!SendUsbCmdAndWaitAck(buf, 0x01))
                 {
                     // Controller may still be in 0x80 0x04 streaming mode from a prior session: stop streaming and retry once.
@@ -364,7 +364,7 @@ public partial class Joycon
 
                 if (buf[0] != 0x81 && !thirdParty)
                 {
-                    form?.AppendTextBox("Resetting USB connection...\r\n");
+                    form?.AppendTextBox(Loc.Pick("A reiniciar a ligação USB...\r\n", "Resetting USB connection...\r\n"));
                     SubcommandUnsafe(0x06, new byte[] { 0x01 }, 1u);
                     throw new Exception("reset_usb");
                 }
@@ -393,7 +393,7 @@ public partial class Joycon
             }
             else
             {
-                form?.AppendTextBox("Using Bluetooth connection.\r\n");
+                form?.AppendTextBox(Loc.Pick("Ligação por Bluetooth.\r\n", "Using Bluetooth connection.\r\n"));
                 // Request device info (firmware & real MAC address) over Bluetooth
                 if (TrySubcommandUnsafe(0x02, Array.Empty<byte>(), 0u, out byte[] devRsp, print: false) && devRsp.Length >= 25)
                 {
@@ -514,7 +514,7 @@ public partial class Joycon
             }
             state = state_.DROPPED;
         }
-        form?.AppendTextBox($"Powered off {DisplayName} to save battery.\r\n");
+        form?.AppendTextBox(Loc.Pick($"{DisplayName} desligado para poupar bateria.\r\n", $"Powered off {DisplayName} to save battery.\r\n"));
     }
 
     // Virtual-pad updates run ~120 times per second: log the first failure per controller, not every report.
@@ -524,7 +524,7 @@ public partial class Joycon
     {
         if (_outputErrorReported) return;
         _outputErrorReported = true;
-        AppLog.Warn("ViGEm", $"{DisplayName}: falha a enviar input para o comando virtual {target} (ViGEmBus)", ex);
+        AppLog.Warn("ViGEm", Loc.Pick($"{DisplayName}: falha a enviar input para o comando virtual {target} (ViGEmBus)", $"{DisplayName}: failed to send input to the virtual {target} pad (ViGEmBus)"), ex);
     }
 
     public void SetInactivityTimeout(int minutes)
@@ -894,7 +894,7 @@ public partial class Joycon
                     if (silentWatch.ElapsedMilliseconds > timeoutLimit && errorCount > 0)
                     {
                         state = state_.DROPPED;
-                        form?.AppendTextBox($"{DisplayName} timed out.\r\n");
+                        form?.AppendTextBox(Loc.Pick($"{DisplayName} deixou de responder.\r\n", $"{DisplayName} timed out.\r\n"));
                         break;
                     }
 
@@ -908,7 +908,7 @@ public partial class Joycon
                     if (errorCount > (isBluetooth ? 60 : 30))
                     {
                         state = state_.DROPPED;
-                        form?.AppendTextBox($"{DisplayName} disconnected.\r\n");
+                        form?.AppendTextBox(Loc.Pick($"{DisplayName} desligou-se.\r\n", $"{DisplayName} disconnected.\r\n"));
                         DebugPrint("Connection lost.", DebugType.ALL);
                         break;
                     }
@@ -996,7 +996,7 @@ public partial class Joycon
                 Name = $"BetterJoy-Poll-{PadId}-{(isBluetooth ? "BT" : "USB")}"
             };
             PollThreadObj.Start();
-            form?.AppendTextBox($"Started polling {DisplayName} ({(isBluetooth ? "Bluetooth" : "USB")}).\r\n");
+            form?.AppendTextBox(Loc.Pick("A ler ", "Started polling ") + $"{DisplayName} ({(isBluetooth ? "Bluetooth" : "USB")}).\r\n");
         }
     }
 

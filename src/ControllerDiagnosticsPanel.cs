@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
@@ -27,7 +27,7 @@ public sealed class ControllerDiagnosticsPanel : GroupBox
     public ControllerDiagnosticsPanel(Joycon joycon)
     {
         _joycon = joycon ?? throw new ArgumentNullException(nameof(joycon));
-        Text = "Diagnóstico (Inclinação, LEDs, Autonomia)";
+        Text = Loc.Pick("Diagnóstico (Inclinação, LEDs, Autonomia)", "Diagnostics (Tilt, LEDs, Runtime)");
 
         _attitude = new PictureBox { Location = new Point(12, 22), Size = new Size(120, 76), BorderStyle = BorderStyle.FixedSingle };
         _attitude.Paint += (_, e) => DrawAttitude(e.Graphics, _attitude.ClientSize, _pitchDeg, _rollDeg);
@@ -41,18 +41,18 @@ public sealed class ControllerDiagnosticsPanel : GroupBox
             _ledBoxes[i].CheckedChanged += (_, _) => ApplyPlayerLeds();
         }
 
-        var btnBlinkHome = new Button { Text = "Piscar Home", Location = new Point(450, 58), Size = new Size(96, 28), UseVisualStyleBackColor = true };
+        var btnBlinkHome = new Button { Text = Loc.Pick("Piscar Home", "Blink Home"), Location = new Point(450, 58), Size = new Size(96, 28), UseVisualStyleBackColor = true };
         btnBlinkHome.Click += (_, _) => _joycon.BlinkHomeLight();
-        var btnHomeOff = new Button { Text = "Home: ligado", Location = new Point(552, 58), Size = new Size(96, 28), UseVisualStyleBackColor = true };
+        var btnHomeOff = new Button { Text = Loc.Pick("Home: ligado", "Home: on"), Location = new Point(552, 58), Size = new Size(96, 28), UseVisualStyleBackColor = true };
         bool homeOn = AppSettings.GetBool("HomeLEDOn", true);
-        btnHomeOff.Text = homeOn ? "Home: ligado" : "Home: desligado";
+        btnHomeOff.Text = homeOn ? Loc.Pick("Home: ligado", "Home: on") : Loc.Pick("Home: desligado", "Home: off");
         btnHomeOff.Click += (_, _) =>
         {
             homeOn = !homeOn;
             _joycon.SetHomeLight(homeOn);
-            btnHomeOff.Text = homeOn ? "Home: ligado" : "Home: desligado";
+            btnHomeOff.Text = homeOn ? Loc.Pick("Home: ligado", "Home: on") : Loc.Pick("Home: desligado", "Home: off");
         };
-        var btnLedReset = new Button { Text = "Repor", Location = new Point(654, 58), Size = new Size(64, 28), UseVisualStyleBackColor = true };
+        var btnLedReset = new Button { Text = Loc.Pick("Repor", "Reset"), Location = new Point(654, 58), Size = new Size(64, 28), UseVisualStyleBackColor = true };
         btnLedReset.Click += (_, _) => RestoreLeds();
 
         Controls.AddRange(new Control[] { _attitude, _lblAttitude, _lblAutonomy, lblLeds, btnBlinkHome, btnHomeOff, btnLedReset });
@@ -67,7 +67,7 @@ public sealed class ControllerDiagnosticsPanel : GroupBox
         float ax = t.Accel.X, ay = t.Accel.Y, az = t.Accel.Z;
         _pitchDeg = MathF.Atan2(-ax, MathF.Sqrt(ay * ay + az * az)) * RadToDeg;
         _rollDeg = MathF.Atan2(ay, az) * RadToDeg;
-        _lblAttitude.Text = $"Inclinação (pitch): {_pitchDeg,6:F1}°\r\nRotação (roll):     {_rollDeg,6:F1}°";
+        _lblAttitude.Text = Loc.Pick($"Inclinação (pitch): {_pitchDeg,6:F1}°\r\nRotação (roll):     {_rollDeg,6:F1}°", $"Pitch: {_pitchDeg,6:F1}°\r\nRoll:  {_rollDeg,6:F1}°");
         _lblAutonomy.Text = BatteryTracker.Describe(t.SerialNumber);
         _attitude.Invalidate();
     }

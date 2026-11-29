@@ -60,7 +60,7 @@ public partial class MainForm
         {
             ProfileManager.SelectProfile(selected);
             _lblProfileDesc.Text = selected.Description;
-            AppendTextBox($"Profile loaded: {selected.Name} ({selected.OutputMode})\r\n");
+            AppendTextBox(Loc.Pick($"Perfil carregado: {selected.Name} ({selected.OutputMode})\r\n", $"Profile loaded: {selected.Name} ({selected.OutputMode})\r\n"));
         }
     }
 
@@ -76,18 +76,18 @@ public partial class MainForm
             ProfileManager.SelectProfile(editor.Result);
         }
         RefreshProfilesUi();
-        AppendTextBox($"Perfil guardado: {editor.Result.Name}\r\n");
+        AppendTextBox(Loc.Pick($"Perfil guardado: {editor.Result.Name}\r\n", $"Profile saved: {editor.Result.Name}\r\n"));
     }
 
     private void SaveCurrentAsCustomProfile()
     {
-        string name = PromptText("Guardar Perfil Personalizado", "Nome do novo perfil:", "Meu Perfil");
+        string name = PromptText(Loc.Pick("Guardar Perfil Personalizado", "Save Custom Profile"), Loc.Pick("Nome do novo perfil:", "New profile name:"), Loc.Pick("Meu Perfil", "My Profile"));
         if (string.IsNullOrWhiteSpace(name)) return;
 
         ControllerProfile baseProf = ProfileManager.ActiveProfile ?? new ControllerProfile();
         ControllerProfile saved = ProfileManager.SaveCustomProfile(name, baseProf);
         PopulateProfilesDropdown();
-        AppendTextBox($"Saved custom profile: {saved.Name}\r\n");
+        AppendTextBox(Loc.Pick($"Perfil personalizado guardado: {saved.Name}\r\n", $"Saved custom profile: {saved.Name}\r\n"));
     }
 
     private void ImportProfileFromFile()
@@ -95,7 +95,7 @@ public partial class MainForm
         using var ofd = new OpenFileDialog
         {
             Filter = "BetterJoy Profile (*.json)|*.json",
-            Title = "Carregar Perfil de Comando"
+            Title = Loc.Pick("Carregar Perfil de Comando", "Load Controller Profile")
         };
         if (ofd.ShowDialog(this) != DialogResult.OK) return;
 
@@ -104,11 +104,11 @@ public partial class MainForm
             ControllerProfile imported = ProfileManager.ImportProfile(ofd.FileName);
             ProfileManager.SelectProfile(imported);
             PopulateProfilesDropdown();
-            AppendTextBox($"Imported & activated profile: {imported.Name}\r\n");
+            AppendTextBox(Loc.Pick($"Perfil importado e ativado: {imported.Name}\r\n", $"Imported & activated profile: {imported.Name}\r\n"));
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, ex.Message, "Erro ao importar perfil", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show(this, ex.Message, Loc.Pick("Erro ao importar perfil", "Error importing profile"), MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 
@@ -126,7 +126,7 @@ public partial class MainForm
         var lbl = new Label { Text = labelText, Location = new Point(12, 12), AutoSize = true };
         var tb = new TextBox { Text = defaultValue, Location = new Point(12, 36), Size = new Size(314, 24) };
         var ok = new Button { Text = "OK", DialogResult = DialogResult.OK, Location = new Point(164, 76), Size = new Size(78, 28) };
-        var cancel = new Button { Text = "Cancelar", DialogResult = DialogResult.Cancel, Location = new Point(248, 76), Size = new Size(78, 28) };
+        var cancel = new Button { Text = Loc.Pick("Cancelar", "Cancel"), DialogResult = DialogResult.Cancel, Location = new Point(248, 76), Size = new Size(78, 28) };
         dlg.Controls.AddRange(new Control[] { lbl, tb, ok, cancel });
         dlg.AcceptButton = ok;
         dlg.CancelButton = cancel;
