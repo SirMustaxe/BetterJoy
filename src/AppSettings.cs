@@ -70,6 +70,10 @@ public static class AppSettings
         ("ProfileSwitchCombo", "true"),
         ("AutoProfiles", "true"),
         ("AutoHideWithHidHide", "false"),
+        ("NotifyBattery", "true"),
+        ("NotifyConnection", "true"),
+        ("NotifyConflicts", "true"),
+        ("NotifyProfile", "false"),
         ("DebugType", "0")
     };
 

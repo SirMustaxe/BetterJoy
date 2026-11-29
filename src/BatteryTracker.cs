@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 
 namespace BetterJoyForCemu;
@@ -49,6 +49,7 @@ public static class BatteryTracker
             {
                 JoyconTelemetry t = jc.GetTelemetry();
                 Record(t.SerialNumber, t.BatteryPercent, t.IsCharging);
+                Notifications.CheckBattery(jc, t);
             }
             catch (InvalidOperationException)
             {

@@ -1065,6 +1065,7 @@ public class Joycon
             form.BeginInvoke(new Action(() => form.ActivateProfileFromController(next)));
         }
         form?.AppendTextBox($"{DisplayName}: perfil -> {next.Name}\r\n");
+        Notifications.ProfileChanged(DisplayName, next.Name);
 
         SetRumble(160f, 320f, 0.6f);
         System.Threading.Tasks.Task.Delay(ProfileSwitchRumbleMs).ContinueWith(_ => SetRumble(160f, 320f, 0f));

@@ -50,6 +50,7 @@ public class MainForm : Form
     private AutoProfileService _autoProfiles;
     private System.Windows.Forms.Timer _statusTimer;
     private const int StatusRefreshMs = 10000;
+    private readonly HashSet<string> _knownConflicts = new(StringComparer.OrdinalIgnoreCase);
     private readonly Label _lblProfileDesc;
     private readonly ComboBox _cmbInactivity;
 
@@ -415,6 +416,11 @@ public class MainForm : Form
             }
         };
 
+        var btnNotifications = new Button { Text = "Notificações ▾", Location = new Point(12, 464), Size = new Size(110, 24), UseVisualStyleBackColor = true };
+        ContextMenuStrip notificationsMenu = BuildNotificationsMenu();
+        btnNotifications.Click += (_, _) => notificationsMenu.Show(btnNotifications, new Point(0, btnNotifications.Height));
+        btnTip.SetToolTip(btnNotifications, "Escolher que notificações do Windows o BetterJoy mostra.");
+
         var lblTheme = new Label { Text = "Tema:", Location = new Point(300, 442), AutoSize = true, Font = new Font("Segoe UI", 8.2f) };
         var cmbTheme = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Location = new Point(342, 438), Size = new Size(126, 22), Font = new Font("Segoe UI", 8f) };
         cmbTheme.Items.AddRange(new object[] { "Automático (Windows)", "Claro", "Escuro" });
@@ -540,7 +546,7 @@ public class MainForm : Form
         {
             statusBar, profileBox, conCntrls, btn_bluetooth, AutoCalibrate, btn_reassign_open,
             btn_open3rdP, btn_hidhide, btn_powerOffAll, console, passiveScanBox, startInTrayBox,
-            _autoProfilesBox, _autoHideBox, _startWithWindowsBox, lblTheme, cmbTheme, lblInact, _cmbInactivity, btn_clearLog, foldLbl, rightPanel
+            _autoProfilesBox, _autoHideBox, _startWithWindowsBox, btnNotifications, lblTheme, cmbTheme, lblInact, _cmbInactivity, btn_clearLog, foldLbl, rightPanel
         });
 
         Padding = new Padding(0, 0, 8, 8);
@@ -743,6 +749,12 @@ public class MainForm : Form
 
         // The last status slot shows conflicts when there are any (click for details), HidHide state otherwise.
         IReadOnlyList<InputConflict> conflicts = ConflictDetector.FindRunningConflicts();
+        foreach (InputConflict c in conflicts)
+        {
+            // Notify only for apps that started since the last check (not on every refresh).
+            if (_knownConflicts.Add(c.ProcessName)) Notifications.ConflictDetected(c.DisplayName);
+        }
+        _knownConflicts.RemoveWhere(name => !conflicts.Any(c => c.ProcessName == name));
         if (conflicts.Count > 0)
         {
             _lblHidHideStatus.Text = ConflictDetector.ShortLabel(conflicts);
@@ -938,6 +950,7 @@ public class MainForm : Form
         }
 
         AppLog.UiMessage += AppendTextBox;
+        Notifications.Raised += ShowNotification;
         ThemeManager.Install();
         StartupManager.RefreshPathIfEnabled();
 
@@ -964,6 +977,50 @@ public class MainForm : Form
             // Shutting down anyway: record it, never block closing the window.
             AppLog.Error("FormClosing", ex);
         }
+    }
+
+    private const int BalloonTimeoutMs = 5000;
+
+    /// <summary>Shows a notification as a Windows notification (tray balloon / toast) and logs it.</summary>
+    private void ShowNotification(AppNotification n)
+    {
+        if (IsDisposed || !IsHandleCreated) return;
+        if (InvokeRequired)
+        {
+            BeginInvoke(new Action<AppNotification>(ShowNotification), n);
+            return;
+        }
+        ToolTipIcon icon = n.Kind switch
+        {
+            NotifyKind.Error => ToolTipIcon.Error,
+            NotifyKind.Warning => ToolTipIcon.Warning,
+            _ => ToolTipIcon.Info
+        };
+        notifyIcon.ShowBalloonTip(BalloonTimeoutMs, n.Title, n.Text, icon);
+        AppendTextBox($"[{n.Title}] {n.Text}\r\n");
+    }
+
+    private ContextMenuStrip BuildNotificationsMenu()
+    {
+        var menu = new ContextMenuStrip();
+        (string Key, string Label, bool Default)[] options =
+        {
+            (Notifications.BatteryKey, "Bateria fraca / carregada", true),
+            (Notifications.ConnectionKey, "Comando ligado / desligado / emparelhado", true),
+            (Notifications.ConflictsKey, "Apps em conflito (Steam, DS4Windows…)", true),
+            (Notifications.ProfileKey, "Troca de perfil", false),
+        };
+        foreach (var (key, label, def) in options)
+        {
+            var item = new ToolStripMenuItem(label) { CheckOnClick = true, Checked = AppSettings.GetBool(key, def) };
+            item.CheckedChanged += (_, _) => AppSettings.SetAndSave(key, item.Checked.ToString().ToLowerInvariant());
+            menu.Items.Add(item);
+        }
+        menu.Items.Add(new ToolStripSeparator());
+        var test = new ToolStripMenuItem("Testar notificação");
+        test.Click += (_, _) => ShowNotification(new AppNotification("BetterJoy", "As notificações estão a funcionar.", NotifyKind.Info));
+        menu.Items.Add(test);
+        return menu;
     }
 
     public void AppendTextBox(string value)

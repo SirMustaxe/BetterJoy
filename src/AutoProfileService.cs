@@ -67,6 +67,7 @@ public sealed class AutoProfileService : IDisposable
                 _autoAppliedId = match.Id;
                 _form.ActivateProfileFromController(match, persist: false);
                 _form.AppendTextBox($"Auto-perfil: {exe} -> {match.Name}\r\n");
+                Notifications.ProfileChanged(null, $"{match.Name} ({exe})");
             }
             else
             {

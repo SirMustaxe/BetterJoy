@@ -93,6 +93,7 @@ public class JoyconManager
                 form.ClearControllerSlot(item);
                 form.AppendTextBox($"Removed dropped controller ({item.DisplayName}). Ready to reconnect.\r\n");
             }
+            Notifications.ControllerDisconnected(item.DisplayName);
         }
 
         foreach (Joycon dead in toRemove)
@@ -320,6 +321,7 @@ public class JoyconManager
 
                 j.Add(joycon);
                 addedAny = true;
+                Notifications.ControllerConnected(joycon.DisplayName, transport);
 
                 if (form != null && !form.IsDisposed && form.IsHandleCreated)
                 {

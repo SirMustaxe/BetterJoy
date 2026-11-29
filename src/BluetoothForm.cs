@@ -250,6 +250,7 @@ public class BluetoothForm : Form
         {
             var (ok, msg) = await Task.Run(() => BluetoothManager.PairAndConnect(sel.Address, hwnd));
             Program.mgr?.form?.AppendTextBox($"[BT] {sel.Name} ({sel.FormattedMac}): {msg}\r\n");
+            Notifications.PairingResult(sel.Name, ok, msg);
             if (ok)
             {
                 await Task.Delay(500);
