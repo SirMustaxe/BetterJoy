@@ -2,6 +2,34 @@
   <img src="title.png">
 </p>
 
+# BetterJoy v8.0 — Bluetooth & Profiles Edition (fork)
+
+Fork of [Davidobot/BetterJoy](https://github.com/Davidobot/BetterJoy), based on the `v7.1` tag.
+
+**What this fork changes**
+- **.NET 8 (x64)** rewrite of the app in `src/` (replaces the original `BetterJoyForCemu/` .NET Framework project).
+- **Built-in Bluetooth manager**: scan, pair, repair (clear cache + re-pair) and HID reconnect from inside the app.
+  Pairing uses WinRT custom pairing (`src/Tools/BtPairHelper.cs`, the same "Just Works" flow as Windows Settings),
+  with Win32 `bthprops.cpl` authentication as fallback.
+- **Faster reconnect**: device-arrival scan (`WM_DEVICECHANGE`) and exponential backoff for HID ports held by other apps.
+- **Profiles**: visual profile editor, per-controller profiles, `Capture + Minus` to cycle profiles (rumble confirmation),
+  automatic profiles per game (`.exe` in the foreground) and Windows actions on Capture/Home
+  (Win+G, Alt+Tab, screenshots, media, volume).
+- **Conflicts**: optional automatic HidHide cloaking of the physical controller; detection of Steam, DS4Windows, reWASD, x360ce…
+- **UI**: light/dark theme, start with Windows (tray), tilt indicator, LED tester and battery runtime estimate.
+- **Tests**: dependency-free suite in `src/Tests` (`src\build.ps1 -Test`).
+
+**Build** (Windows, .NET 8 SDK; the Windows 10/11 SDK is needed for the pairing helper):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File src\build.ps1 -Test            # build, test, deploy to repo root
+powershell -ExecutionPolicy Bypass -File src\build.ps1 -Test -Package   # + clean release in dist\
+```
+
+The original README follows.
+
+---
+
 # BetterJoy v7.0
 Allows the Nintendo Switch Pro Controller, Joycons, and Switch SNES controller to be used with [Cemu](http://cemu.info/) using [Cemuhook](https://sshnuke.net/cemuhook/), [Citra](https://citra-emu.org/), [Dolphin](https://dolphin-emu.org/), [Yuzu](https://yuzu-emu.org/), and system-wide with generic XInput support.
 

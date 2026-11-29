@@ -1,0 +1,18 @@
+{
+  "Id": "ps5_dualsense",
+  "Name": "PlayStation (PS5 DualSense / PS4)",
+  "Description": "Outputs as DualShock 4 (Cross/Circle/Square/Triangle, Share, Options, Touchpad on Minus, PS button, rumble \u0026 DSU motion).",
+  "OutputMode": "DualShock4",
+  "SwapAB": true,
+  "SwapXY": true,
+  "EnableRumble": true,
+  "LowFreqRumble": 40,
+  "HighFreqRumble": 120,
+  "GyroToJoyOrMouse": "false",
+  "ActiveGyroButton": "0",
+  "GyroHoldToggle": true,
+  "GyroAnalogSliders": false,
+  "CaptureMapping": "0",
+  "HomeMapping": "0",
+  "DeadzoneOverride": -1
+}

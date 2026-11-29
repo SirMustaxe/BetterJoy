@@ -1,0 +1,18 @@
+{
+  "Id": "nintendo_switch",
+  "Name": "Nintendo Switch (Original A/B/X/Y)",
+  "Description": "1:1 Nintendo button layout (XInput \u002B CemuHook DSU Motion Server for emulators).",
+  "OutputMode": "Xbox360",
+  "SwapAB": false,
+  "SwapXY": false,
+  "EnableRumble": true,
+  "LowFreqRumble": 40,
+  "HighFreqRumble": 120,
+  "GyroToJoyOrMouse": "false",
+  "ActiveGyroButton": "0",
+  "GyroHoldToggle": true,
+  "GyroAnalogSliders": false,
+  "CaptureMapping": "key_44",
+  "HomeMapping": "0",
+  "DeadzoneOverride": -1
+}

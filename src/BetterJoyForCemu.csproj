@@ -1,0 +1,56 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>BetterJoyForCemu</AssemblyName>
+    <RootNamespace>BetterJoyForCemu</RootNamespace>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <UseWPF>true</UseWPF>
+    <PlatformTarget>x64</PlatformTarget>
+    <LangVersion>12.0</LangVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ApplicationIcon>Resources\app.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <Product>BetterJoy</Product>
+    <AssemblyTitle>BetterJoy (Bluetooth Edition)</AssemblyTitle>
+    <Version>8.0.0</Version>
+    <FileVersion>8.0.0.0</FileVersion>
+    <AssemblyVersion>8.0.0.0</AssemblyVersion>
+    <Copyright>Copyright © 2020-2026 BetterJoy Contributors</Copyright>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Built separately by build.ps1 (BtPairHelper uses the .NET Framework WinRT projection). -->
+    <Compile Remove="Tools\**" />
+    <Compile Remove="Tests\**" />
+    <None Remove="Tests\**" />
+    <InternalsVisibleTo Include="BetterJoy.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Resources\app.ico" LogicalName="BetterJoyForCemu.Resources.app.ico" />
+    <EmbeddedResource Include="Resources\cross.png" LogicalName="BetterJoyForCemu.Resources.cross.png" />
+    <EmbeddedResource Include="Resources\jc_left.png" LogicalName="BetterJoyForCemu.Resources.jc_left.png" />
+    <EmbeddedResource Include="Resources\jc_left_s.png" LogicalName="BetterJoyForCemu.Resources.jc_left_s.png" />
+    <EmbeddedResource Include="Resources\jc_right.png" LogicalName="BetterJoyForCemu.Resources.jc_right.png" />
+    <EmbeddedResource Include="Resources\jc_right_s.png" LogicalName="BetterJoyForCemu.Resources.jc_right_s.png" />
+    <EmbeddedResource Include="Resources\pro.png" LogicalName="BetterJoyForCemu.Resources.pro.png" />
+    <EmbeddedResource Include="Resources\snes.png" LogicalName="BetterJoyForCemu.Resources.snes.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="Nefarius.ViGEm.Client">
+      <HintPath>..\Nefarius.ViGEm.Client.dll</HintPath>
+    </Reference>
+    <Reference Include="WindowsInput">
+      <HintPath>..\WindowsInput.dll</HintPath>
+    </Reference>
+    <Reference Include="Crc32.NET">
+      <HintPath>..\Crc32.NET.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+</Project>

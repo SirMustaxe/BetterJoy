@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Dependency-free test suite (the build is offline: no xUnit/MSTest packages are available).
+    Run:  powershell -File src\build.ps1 -Test   (or: dotnet run -c Release with the project src\Tests)
+    Exit code = number of failed tests.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <UseWPF>true</UseWPF>
+    <PlatformTarget>x64</PlatformTarget>
+    <LangVersion>12.0</LangVersion>
+    <AssemblyName>BetterJoy.Tests</AssemblyName>
+    <RootNamespace>BetterJoy.Tests</RootNamespace>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\BetterJoyForCemu.csproj" />
+    <!-- HintPath references of the main project are not transitive at compile time. -->
+    <Reference Include="WindowsInput">
+      <HintPath>..\..\WindowsInput.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Needed by the native prelink test for hidapi. -->
+    <None Include="..\..\x64\hidapi.dll" Link="x64\hidapi.dll" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

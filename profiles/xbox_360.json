@@ -1,0 +1,18 @@
+{
+  "Id": "xbox_360",
+  "Name": "Xbox 360 / Series (PC XInput)",
+  "Description": "Full Windows XInput compatibility with Xbox A/B/X/Y positions, rumble, Guide (Xbox Game Bar) and PrintScreen.",
+  "OutputMode": "Xbox360",
+  "SwapAB": true,
+  "SwapXY": true,
+  "EnableRumble": true,
+  "LowFreqRumble": 40,
+  "HighFreqRumble": 120,
+  "GyroToJoyOrMouse": "false",
+  "ActiveGyroButton": "0",
+  "GyroHoldToggle": true,
+  "GyroAnalogSliders": false,
+  "CaptureMapping": "key_44",
+  "HomeMapping": "0",
+  "DeadzoneOverride": -1
+}

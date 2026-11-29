@@ -1,0 +1,18 @@
+{
+  "Id": "gyro_shooter",
+  "Name": "PC Gyro Aim (Shooter / Mouse)",
+  "Description": "Xbox layout \u002B hold ZL (Left Trigger) to aim mouse smoothly with controller gyroscope.",
+  "OutputMode": "Xbox360",
+  "SwapAB": true,
+  "SwapXY": true,
+  "EnableRumble": true,
+  "LowFreqRumble": 40,
+  "HighFreqRumble": 120,
+  "GyroToJoyOrMouse": "mouse",
+  "ActiveGyroButton": "joy_12",
+  "GyroHoldToggle": true,
+  "GyroAnalogSliders": false,
+  "CaptureMapping": "key_44",
+  "HomeMapping": "0",
+  "DeadzoneOverride": -1
+}
