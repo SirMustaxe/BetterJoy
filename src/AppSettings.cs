@@ -75,6 +75,9 @@ public static class AppSettings
         ("NotifyConflicts", "true"),
         ("NotifyProfile", "false"),
         ("DetectSyncMode", "true"),
+        ("PlayStationSupport", "true"),
+        ("PlayStationVirtualXbox", "false"),
+        ("XboxBatteryMonitor", "true"),
         ("DebugType", "0")
     };
 

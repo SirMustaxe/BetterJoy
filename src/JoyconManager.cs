@@ -163,12 +163,19 @@ public class JoyconManager
         return usagePage == 0x01 && (usage == 0x02 || usage == 0x06 || usage == 0x07);
     }
 
+    /// <summary>Next free DSU slot (0-3) across Nintendo and PlayStation controllers.</summary>
+    public int AllocatePadId() => GetNextFreePadId();
+
     private int GetNextFreePadId()
     {
         var used = new HashSet<int>();
         foreach (Joycon item in j.ToArray())
         {
             used.Add(item.PadId);
+        }
+        if (Program.sony != null)
+        {
+            foreach (SonyController pad in Program.sony.Pads) used.Add(pad.PadId);
         }
         for (int id = 0; id < 4; id++)
         {
@@ -418,6 +425,7 @@ public class JoyconManager
     /// </summary>
     public void NotifyDeviceChange()
     {
+        ThreadPool.QueueUserWorkItem(_ => Program.sony?.Scan());
         if (_deviceChangeTimer == null)
         {
             _deviceChangeTimer = new System.Threading.Timer(_ => CheckForNewControllers(), null,

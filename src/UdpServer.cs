@@ -51,16 +51,17 @@ internal class UdpServer
     private uint serverId;
     private volatile bool running;
     private readonly byte[] recvBuffer = new byte[1024];
-    private readonly ConcurrentList<Joycon> controllers;
+    // All motion-capable controllers (Nintendo + PlayStation), looked up by DSU slot (PadId).
+    private readonly Func<IReadOnlyList<IMotionPad>> controllers;
     public MainForm form;
     private const ushort MaxProtocolVersion = 1001;
     private readonly Dictionary<IPEndPoint, ClientRequestTimes> clients = new();
 
     public bool IsRunning => running;
 
-    public UdpServer(ConcurrentList<Joycon> p)
+    public UdpServer(Func<IReadOnlyList<IMotionPad>> padProvider)
     {
-        controllers = p;
+        controllers = padProvider;
     }
 
     private int BeginPacket(byte[] packetBuf, ushort reqProtocolVersion = 1001)
@@ -148,29 +149,29 @@ internal class UdpServer
                     idx += 4;
                     if (numPads < 0 || numPads > 4 || idx + numPads > localMsg.Length) break;
 
-                    Joycon[] snapshot = controllers.ToArray();
+                    IReadOnlyList<IMotionPad> snapshot = controllers();
                     byte[] rsp = new byte[16];
                     for (int i = 0; i < numPads; i++)
                     {
                         byte slot = localMsg[idx + i];
                         if (slot >= 4) continue;
-                        Joycon pad = slot < snapshot.Length ? snapshot[slot] : null;
+                        IMotionPad pad = FindBySlot(snapshot, slot);
                         Array.Clear(rsp, 0, rsp.Length);
                         Array.Copy(BitConverter.GetBytes((uint)MessageType.DSUS_PortInfo), 0, rsp, 0, 4);
                         int o = 4;
                         if (pad != null)
                         {
                             rsp[o++] = (byte)pad.PadId;
-                            rsp[o++] = (byte)pad.constate;
-                            rsp[o++] = (byte)pad.model;
-                            rsp[o++] = (byte)pad.connection;
+                            rsp[o++] = (byte)pad.DsuState;
+                            rsp[o++] = (byte)pad.DsuModel;
+                            rsp[o++] = (byte)pad.DsuConnection;
                             byte[] mac = pad.PadMacAddress?.GetAddressBytes();
                             if (mac != null && mac.Length == 6)
                             {
                                 Array.Copy(mac, 0, rsp, o, 6);
                             }
                             o += 6;
-                            rsp[o++] = (byte)pad.battery;
+                            rsp[o++] = (byte)pad.DsuBattery;
                             rsp[o] = 0;
                         }
                         else
@@ -307,9 +308,18 @@ internal class UdpServer
         }
     }
 
-    private static bool ReportToBuffer(Joycon hidReport, byte[] outputData, ref int outIdx)
+    private static IMotionPad FindBySlot(IReadOnlyList<IMotionPad> pads, int slot)
     {
-        OutputControllerDualShock4InputState ds4 = Joycon.MapToDualShock4Input(hidReport);
+        foreach (IMotionPad p in pads)
+        {
+            if (p.PadId == slot) return p;
+        }
+        return null;
+    }
+
+    private static bool ReportToBuffer(IMotionPad hidReport, byte[] outputData, ref int outIdx)
+    {
+        OutputControllerDualShock4InputState ds4 = hidReport.GetDs4State();
 
         outputData[outIdx] = 0;
         if (ds4.dPad is DpadDirection.West or DpadDirection.Northwest or DpadDirection.Southwest) outputData[outIdx] |= 128;
@@ -352,7 +362,7 @@ internal class UdpServer
         outIdx++;
         outIdx += 12; // touch slots
 
-        Array.Copy(BitConverter.GetBytes(hidReport.Timestamp), 0, outputData, outIdx, 8);
+        Array.Copy(BitConverter.GetBytes(hidReport.MotionTimestamp), 0, outputData, outIdx, 8);
         outIdx += 8;
 
         Vector3 accel = hidReport.GetAccel();
@@ -368,7 +378,7 @@ internal class UdpServer
         return true;
     }
 
-    public void NewReportIncoming(Joycon hidReport)
+    public void NewReportIncoming(IMotionPad hidReport)
     {
         if (!running || udpSock == null) return;
 
@@ -422,9 +432,9 @@ internal class UdpServer
         Array.Copy(BitConverter.GetBytes((uint)MessageType.DSUS_PadDataRsp), 0, packet, num, 4);
         num += 4;
         packet[num++] = (byte)hidReport.PadId;
-        packet[num++] = (byte)hidReport.constate;
-        packet[num++] = (byte)hidReport.model;
-        packet[num++] = (byte)hidReport.connection;
+        packet[num++] = (byte)hidReport.DsuState;
+        packet[num++] = (byte)hidReport.DsuModel;
+        packet[num++] = (byte)hidReport.DsuConnection;
 
         byte[] mac = hidReport.PadMacAddress?.GetAddressBytes();
         if (mac != null && mac.Length == 6)
@@ -432,9 +442,9 @@ internal class UdpServer
             Array.Copy(mac, 0, packet, num, 6);
         }
         num += 6;
-        packet[num++] = (byte)hidReport.battery;
+        packet[num++] = (byte)hidReport.DsuBattery;
         packet[num++] = 1;
-        Array.Copy(BitConverter.GetBytes(hidReport.packetCounter), 0, packet, num, 4);
+        Array.Copy(BitConverter.GetBytes(hidReport.PacketCount), 0, packet, num, 4);
         num += 4;
 
         if (!ReportToBuffer(hidReport, packet, ref num)) return;

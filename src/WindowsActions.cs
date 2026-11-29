@@ -84,6 +84,22 @@ public static class WindowsActions
         return true;
     }
 
+    /// <summary>Runs a mapping code once (key press or shortcut). Used by controllers without their own Simulate.</summary>
+    public static void Trigger(string code)
+    {
+        if (string.IsNullOrWhiteSpace(code) || code == None) return;
+        if (TryParseCombo(code, out KeyCode[] keys))
+        {
+            SendCombo(keys);
+            return;
+        }
+        if (code.StartsWith(KeyPrefix, StringComparison.Ordinal)
+            && int.TryParse(code.AsSpan(KeyPrefix.Length), NumberStyles.Integer, CultureInfo.InvariantCulture, out int vk))
+        {
+            Simulate.Events().Click((KeyCode)vk).Invoke();
+        }
+    }
+
     /// <summary>Holds every modifier, taps the last key, then releases the modifiers in reverse order.</summary>
     public static void SendCombo(KeyCode[] keys)
     {

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
@@ -23,6 +24,7 @@ internal static class Program
     public static UdpServer server;
     public static ViGEmClient emClient;
     public static JoyconManager mgr;
+    public static SonyPadManager sony;
     internal static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(2) };
 
     private static string pid;
@@ -170,7 +172,8 @@ internal static class Program
         mgr.Start();
         System.Threading.Tasks.Task.Run(() => mgr.CheckForNewControllers());
 
-        server = new UdpServer(mgr.j) { form = form };
+        sony = new SonyPadManager(() => mgr.AllocatePadId());
+        server = new UdpServer(AllMotionPads) { form = form };
         string ipStr = AppSettings.GetString("IP", "127.0.0.1");
         if (!IPAddress.TryParse(ipStr, out IPAddress ip)) ip = IPAddress.Loopback;
         int port = AppSettings.GetInt("Port", 26760);
@@ -259,6 +262,15 @@ internal static class Program
         }
     }
 
+    /// <summary>Every controller that can feed the DSU motion server (Nintendo + PlayStation).</summary>
+    private static IReadOnlyList<BetterJoyForCemu.Controller.IMotionPad> AllMotionPads()
+    {
+        var pads = new List<BetterJoyForCemu.Controller.IMotionPad>();
+        if (mgr?.j != null) pads.AddRange(mgr.j.ToArray());
+        if (sony != null) pads.AddRange(sony.Pads);
+        return pads;
+    }
+
     public static void Stop()
     {
         if (useHIDG)
@@ -282,6 +294,7 @@ internal static class Program
         keyboard?.Dispose();
         mouse?.Dispose();
         server?.Stop();
+        sony?.Dispose();
         mgr?.OnApplicationQuit();
         emClient?.Dispose();
     }

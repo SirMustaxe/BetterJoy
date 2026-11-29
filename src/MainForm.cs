@@ -465,7 +465,7 @@ public partial class MainForm : Form
         foldLbl = new Label
         {
             Location = new Point(474, 8),
-            Size = new Size(18, 452),
+            Size = new Size(18, 504),
             Text = ">",
             TextAlign = ContentAlignment.MiddleCenter,
             BackColor = Color.FromArgb(234, 240, 248),
@@ -554,7 +554,8 @@ public partial class MainForm : Form
         {
             statusBar, profileBox, conCntrls, btn_bluetooth, AutoCalibrate, btn_reassign_open,
             btn_open3rdP, btn_hidhide, btn_powerOffAll, console, passiveScanBox, startInTrayBox,
-            _autoProfilesBox, _autoHideBox, _startWithWindowsBox, btnNotifications, btnBackup, lblTheme, cmbTheme, lblInact, _cmbInactivity, btn_clearLog, foldLbl, rightPanel
+            _autoProfilesBox, _autoHideBox, _startWithWindowsBox, btnNotifications, btnBackup, lblTheme, cmbTheme, lblInact, _cmbInactivity, btn_clearLog, foldLbl, rightPanel,
+            BuildOtherPadsLabel()
         });
 
         Padding = new Padding(0, 0, 8, 8);
@@ -838,6 +839,7 @@ public partial class MainForm : Form
         {
             RefreshStatusSummary();
             BatteryTracker.SampleAll();
+            SampleOtherPads();
         };
         _statusTimer.Start();
         IReadOnlyList<InputConflict> startupConflicts = ConflictDetector.FindRunningConflicts();
