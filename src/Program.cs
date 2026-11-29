@@ -42,6 +42,7 @@ internal static class Program
     private static void Main(string[] args)
     {
         StartedMinimized = Array.Exists(args, a => string.Equals(a, StartupManager.TrayArgument, StringComparison.OrdinalIgnoreCase));
+        Elevation.WaitForPreviousInstance(args);
         AppDomain.CurrentDomain.UnhandledException += (_, e) =>
             LogCrash("AppDomain.UnhandledException", e.ExceptionObject as Exception);
         Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);

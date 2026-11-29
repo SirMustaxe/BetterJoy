@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 
 namespace BetterJoyForCemu;
@@ -177,7 +177,7 @@ public static class Notifications
 
     public static void SyncModeController(string name) =>
         Raise(ConnectionKey, true, new AppNotification("Comando em modo Sync",
-            $"{name} está pronto a emparelhar. Abra o BetterJoy para o adicionar.", NotifyKind.Info));
+            $"{name} está pronto a emparelhar. Clique aqui para o adicionar.", NotifyKind.Info));
 
     private static void PulseRumble(Joycon controller, int pulses)
     {

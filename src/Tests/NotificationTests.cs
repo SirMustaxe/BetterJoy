@@ -43,3 +43,16 @@ public static class NotificationTests
         Assert.Equal(BatteryAlert.None, p.Evaluate("", 0, false), "no id: ignored");
     }
 }
+
+public static class SyncModeTests
+{
+    [Test]
+    public static void OnlyUnknownControllersAreOffered()
+    {
+        Assert.True(SyncModeWatcher.IsNewSyncModeController(new BluetoothDeviceEntry { Name = "Pro Controller", Address = 1, IsController = true }), "new controller");
+        Assert.False(SyncModeWatcher.IsNewSyncModeController(new BluetoothDeviceEntry { Name = "Pro Controller", Address = 1, IsController = true, Remembered = true }), "already paired");
+        Assert.False(SyncModeWatcher.IsNewSyncModeController(new BluetoothDeviceEntry { Name = "Pro Controller", Address = 1, IsController = true, Connected = true }), "connected");
+        Assert.False(SyncModeWatcher.IsNewSyncModeController(new BluetoothDeviceEntry { Name = "Headphones", Address = 1, IsController = false }), "not a controller");
+        Assert.False(SyncModeWatcher.IsNewSyncModeController(null), "null");
+    }
+}

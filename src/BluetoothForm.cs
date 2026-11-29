@@ -27,6 +27,9 @@ public class BluetoothForm : Form
 
     public BluetoothForm()
     {
+        // This window runs its own scans; the background Sync watcher stays quiet meanwhile.
+        SyncModeWatcher.PauseScanning = true;
+        FormClosed += (_, _) => SyncModeWatcher.PauseScanning = false;
         Text = Loc.T("bt_mgr_title");
         ClientSize = new Size(760, 480);
         MinimumSize = new Size(660, 420);

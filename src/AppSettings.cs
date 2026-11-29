@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Configuration;
 using System.Globalization;
@@ -74,6 +74,7 @@ public static class AppSettings
         ("NotifyConnection", "true"),
         ("NotifyConflicts", "true"),
         ("NotifyProfile", "false"),
+        ("DetectSyncMode", "true"),
         ("DebugType", "0")
     };
 

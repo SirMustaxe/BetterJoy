@@ -631,9 +631,20 @@ public class Joycon
         PowerOffInactivityMins = minutes;
     }
 
+    // Guards every field ApplyProfile writes; see ReceiveRaw.
+    private readonly object _profileLock = new();
+
     public void ApplyProfile(ControllerProfile profile)
     {
         if (profile == null) return;
+        lock (_profileLock)
+        {
+            ApplyProfileLocked(profile);
+        }
+    }
+
+    private void ApplyProfileLocked(ControllerProfile profile)
+    {
         ActiveProfileName = profile.Name;
         swapAB = profile.SwapAB;
         swapXY = profile.SwapXY;
@@ -835,6 +846,16 @@ public class Joycon
             return bytesRead;
         }
 
+        // Profile changes (UI thread) and report processing (this poll thread) are serialized, so a report
+        // never runs with half of one profile's settings and half of another's.
+        lock (_profileLock)
+        {
+            return ProcessReportLocked(report, bytesRead);
+        }
+    }
+
+    private int ProcessReportLocked(byte[] report, int bytesRead)
+    {
         byte reportId = report[0];
         if (reportId == 0x00)
         {

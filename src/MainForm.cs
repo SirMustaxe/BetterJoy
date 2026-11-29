@@ -51,6 +51,8 @@ public class MainForm : Form
     private System.Windows.Forms.Timer _statusTimer;
     private const int StatusRefreshMs = 10000;
     private readonly HashSet<string> _knownConflicts = new(StringComparer.OrdinalIgnoreCase);
+    private SyncModeWatcher _syncWatcher;
+    private BluetoothDeviceEntry _pendingSync;
     private readonly Label _lblProfileDesc;
     private readonly ComboBox _cmbInactivity;
 
@@ -397,6 +399,7 @@ public class MainForm : Form
             AppendTextBox(_autoHideBox.Checked
                 ? "Ocultação HidHide ligada: aplica-se aos comandos ligados a partir de agora.\r\n"
                 : "Ocultação HidHide desligada: comandos voltaram a estar visíveis.\r\n");
+            if (_autoHideBox.Checked && !Elevation.IsAdministrator()) OfferRestartAsAdministrator();
         };
 
         _startWithWindowsBox = new CheckBox
@@ -933,6 +936,17 @@ public class MainForm : Form
 
         _autoProfiles = new AutoProfileService(this) { Enabled = _autoProfilesBox.Checked };
 
+        _syncWatcher = new SyncModeWatcher();
+        _syncWatcher.ControllerFound += dev => BeginInvoke(new Action(() => OnSyncModeController(dev)));
+        notifyIcon.BalloonTipClicked += (_, _) =>
+        {
+            if (_pendingSync == null) return;
+            BluetoothDeviceEntry dev = _pendingSync;
+            _pendingSync = null;
+            ShowFromTray();
+            OfferPairing(dev);
+        };
+
         // Conflicting apps (Steam, DS4Windows...) can start at any time: re-check the status bar periodically.
         _statusTimer = new System.Windows.Forms.Timer { Interval = StatusRefreshMs };
         _statusTimer.Tick += (_, _) =>
@@ -968,6 +982,7 @@ public class MainForm : Form
         {
             _autoProfiles?.Dispose();
             _statusTimer?.Dispose();
+            _syncWatcher?.Dispose();
             notifyIcon.Visible = false;
             notifyIcon.Dispose();
             Program.Stop();
@@ -1000,6 +1015,62 @@ public class MainForm : Form
         AppendTextBox($"[{n.Title}] {n.Text}\r\n");
     }
 
+    /// <summary>HidHide only lets BetterJoy whitelist itself and cloak devices when elevated.</summary>
+    private void OfferRestartAsAdministrator()
+    {
+        DialogResult answer = MessageBox.Show(this,
+            "Para ocultar o comando de outras apps, o HidHide precisa que o BetterJoy corra como administrador.\r\n\r\n" +
+            "Reiniciar o BetterJoy como administrador agora?",
+            "HidHide", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+        if (answer != DialogResult.Yes) return;
+
+        if (Elevation.TryRestartAsAdministrator(out string error))
+        {
+            Program.Stop();
+            Close();
+            Environment.Exit(0);
+        }
+        else
+        {
+            AppendTextBox($"HidHide: {error}\r\n");
+        }
+    }
+
+    private void OnSyncModeController(BluetoothDeviceEntry dev)
+    {
+        AppendTextBox($"[BT] Comando em modo Sync encontrado: {dev.Name} ({dev.FormattedMac})\r\n");
+        if (Visible && WindowState != FormWindowState.Minimized)
+        {
+            OfferPairing(dev);
+            return;
+        }
+        // In the tray: notify; clicking the notification opens the window and offers pairing.
+        _pendingSync = dev;
+        Notifications.SyncModeController(dev.Name);
+    }
+
+    private async void OfferPairing(BluetoothDeviceEntry dev)
+    {
+        DialogResult answer = MessageBox.Show(this,
+            $"\"{dev.Name}\" está em modo Sync perto deste PC.\r\n\r\nEmparelhar agora? (desligue o cabo USB do comando)",
+            "Novo comando encontrado", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+        if (answer != DialogResult.Yes) return;
+
+        IntPtr hwnd = Handle;
+        AppendTextBox($"[BT] A emparelhar {dev.Name}…\r\n");
+        var (ok, msg) = await Task.Run(() => BluetoothManager.PairAndConnect(dev.Address, hwnd));
+        AppendTextBox($"[BT] {dev.Name}: {msg}\r\n");
+        Notifications.PairingResult(dev.Name, ok, msg);
+        if (ok)
+        {
+            await Task.Run(() => Program.mgr?.CheckForNewControllers());
+        }
+        else
+        {
+            _syncWatcher?.Forget(dev.Address);
+        }
+    }
+
     private ContextMenuStrip BuildNotificationsMenu()
     {
         var menu = new ContextMenuStrip();
@@ -1017,6 +1088,13 @@ public class MainForm : Form
             menu.Items.Add(item);
         }
         menu.Items.Add(new ToolStripSeparator());
+        var sync = new ToolStripMenuItem("Detetar comandos em modo Sync (oferecer emparelhamento)")
+        {
+            CheckOnClick = true,
+            Checked = AppSettings.GetBool(SyncModeWatcher.SettingKey, true)
+        };
+        sync.CheckedChanged += (_, _) => AppSettings.SetAndSave(SyncModeWatcher.SettingKey, sync.Checked.ToString().ToLowerInvariant());
+        menu.Items.Add(sync);
         var test = new ToolStripMenuItem("Testar notificação");
         test.Click += (_, _) => ShowNotification(new AppNotification("BetterJoy", "As notificações estão a funcionar.", NotifyKind.Info));
         menu.Items.Add(test);

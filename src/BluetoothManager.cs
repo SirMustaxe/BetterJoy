@@ -285,7 +285,7 @@ public static class BluetoothManager
         return major == 0x05 && (minor == 0x08 || minor == 0x04 || minor == 0x0C);
     }
 
-    public static List<BluetoothDeviceEntry> GetBluetoothDevices(bool issueInquiry = false, byte timeoutMultiplier = 4)
+    public static List<BluetoothDeviceEntry> GetBluetoothDevices(bool issueInquiry = false, byte timeoutMultiplier = 4, bool includeBle = true)
     {
         var results = new List<BluetoothDeviceEntry>();
         IntPtr hRadio = OpenPrimaryRadio(out _);
@@ -354,31 +354,34 @@ public static class BluetoothManager
             return string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase);
         });
 
-        // Merge BLE devices via WinRT when available
-        try
+        // Merge BLE devices via WinRT when available (spawns PowerShell: skipped by the background Sync watcher)
+        if (includeBle)
         {
-            var existingMacs = new HashSet<ulong>();
-            foreach (var r in results) existingMacs.Add(r.Address);
+            try
+            {
+                var existingMacs = new HashSet<ulong>();
+                foreach (var r in results) existingMacs.Add(r.Address);
 
-            foreach (var ble in DiscoverBleDevicesViaWinRt(pairedOnly: !issueInquiry))
-            {
-                if (ble.Address != 0 && existingMacs.Add(ble.Address))
+                foreach (var ble in DiscoverBleDevicesViaWinRt(pairedOnly: !issueInquiry))
                 {
-                    results.Add(ble);
+                    if (ble.Address != 0 && existingMacs.Add(ble.Address))
+                    {
+                        results.Add(ble);
+                    }
                 }
+                results.Sort((a, b) =>
+                {
+                    int c = b.IsController.CompareTo(a.IsController);
+                    if (c != 0) return c;
+                    c = b.Connected.CompareTo(a.Connected);
+                    if (c != 0) return c;
+                    return string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase);
+                });
             }
-            results.Sort((a, b) =>
+            catch (Exception ex) when (ex is ExternalException or InvalidOperationException or ArgumentException)
             {
-                int c = b.IsController.CompareTo(a.IsController);
-                if (c != 0) return c;
-                c = b.Connected.CompareTo(a.Connected);
-                if (c != 0) return c;
-                return string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase);
-            });
-        }
-        catch (Exception ex) when (ex is ExternalException or InvalidOperationException or ArgumentException)
-        {
-            AppLog.Warn("Bluetooth", "Falha a listar dispositivos Bluetooth; a lista pode estar incompleta", ex);
+                AppLog.Warn("Bluetooth", "Falha a listar dispositivos Bluetooth; a lista pode estar incompleta", ex);
+            }
         }
 
         return results;
