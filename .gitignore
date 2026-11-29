@@ -31,8 +31,7 @@ dist/
 !/profiles/nintendo_switch.json
 !/profiles/gyro_shooter.json
 
-# Local backups and tool state
-/backup_v7.1/
+# Tool state
 .remember/
 .claude/
 
