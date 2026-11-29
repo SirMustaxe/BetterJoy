@@ -57,8 +57,8 @@ public sealed class ProfileEditorForm : Form
     private readonly CheckBox _chkSwapAB = new() { Text = Loc.Pick("Trocar A/B", "Swap A/B"), AutoSize = true };
     private readonly CheckBox _chkSwapXY = new() { Text = Loc.Pick("Trocar X/Y", "Swap X/Y"), AutoSize = true };
     private readonly CheckBox _chkRumble = new() { Text = Loc.Pick("Ativar vibração", "Enable rumble"), AutoSize = true };
-    private readonly NumericUpDown _numLow = new() { Minimum = 40, Maximum = 626, Width = 80 };
-    private readonly NumericUpDown _numHigh = new() { Minimum = 80, Maximum = 1253, Width = 80 };
+    private readonly NumericUpDown _numLow = new() { Minimum = 40, Maximum = 626, Width = 62 };
+    private readonly NumericUpDown _numHigh = new() { Minimum = 80, Maximum = 1253, Width = 62 };
     private readonly ComboBox _cmbGyro = NewCombo();
     private readonly ComboBox _cmbGyroBtn = NewCombo();
     private readonly CheckBox _chkGyroToggle = new() { Text = Loc.Pick("Botão alterna (toggle) em vez de manter", "Button toggles instead of hold"), AutoSize = true };
@@ -141,15 +141,31 @@ public sealed class ProfileEditorForm : Form
         if (!string.IsNullOrEmpty(label)) AddLabel(y, label);
         field.Location = new Point(FieldX, y);
         Controls.Add(field);
-        y += Math.Max(RowH, field.Height + 6);
+        // A FlowLayoutPanel reports its default 100 px height until laid out: use its preferred size instead.
+        int height = field is FlowLayoutPanel flow ? flow.GetPreferredSize(Size.Empty).Height : field.Height;
+        y += Math.Max(RowH, height + 6);
     }
 
+    /// <summary>Field labels wrap inside the label column instead of running under the field.</summary>
     private void AddLabel(int y, string text) =>
-        Controls.Add(new Label { Text = text, Location = new Point(LabelX, y + 3), AutoSize = true });
+        Controls.Add(new Label
+        {
+            Text = text,
+            Location = new Point(LabelX, y + 3),
+            AutoSize = true,
+            MaximumSize = new Size(FieldX - LabelX - 6, 0)
+        });
 
     private static FlowLayoutPanel Flow(params Control[] controls)
     {
-        var panel = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = Padding.Empty };
+        var panel = new FlowLayoutPanel
+        {
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            WrapContents = false,
+            Margin = Padding.Empty,
+            Padding = Padding.Empty
+        };
         panel.Controls.AddRange(controls);
         return panel;
     }

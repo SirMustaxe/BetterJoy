@@ -37,7 +37,9 @@ public class BluetoothForm : Form
         Font = new Font("Segoe UI", 9f);
         Icon = Properties.Resources.betterjoyforcemu_icon;
 
-        var topPanel = new Panel { Dock = DockStyle.Top, Height = 82, Padding = new Padding(12, 10, 12, 6), BackColor = Color.FromArgb(245, 248, 252) };
+        // Docked panels get the final width before children are added: right-anchored buttons keep their
+        // distance from the right edge measured at that moment (a default 200 px panel pushed them off-screen).
+        var topPanel = new Panel { Dock = DockStyle.Top, Width = ClientSize.Width, Height = 82, Padding = new Padding(12, 10, 12, 6), BackColor = Color.FromArgb(245, 248, 252) };
         _lblRadioStatus = new Label
         {
             AutoSize = false,
@@ -85,7 +87,7 @@ public class BluetoothForm : Form
         _listDevices.SelectedIndexChanged += (_, _) => UpdateButtons();
         _listDevices.DoubleClick += async (_, _) => await PairSelectedAsync();
 
-        var bottomPanel = new Panel { Dock = DockStyle.Bottom, Height = 112, Padding = new Padding(12, 8, 12, 10) };
+        var bottomPanel = new Panel { Dock = DockStyle.Bottom, Width = ClientSize.Width, Height = 112, Padding = new Padding(12, 8, 12, 10) };
 
         _chkShowAll = new CheckBox
         {

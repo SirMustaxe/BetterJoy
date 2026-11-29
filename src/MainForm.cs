@@ -122,27 +122,32 @@ public partial class MainForm : Form
             BorderStyle = BorderStyle.FixedSingle
         };
         var lblProf = new Label { Text = Loc.T("profile_lbl"), Location = new Point(8, 7), AutoSize = true, Font = new Font("Segoe UI", 8.5f, FontStyle.Bold) };
-        _cmbProfiles = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Location = new Point(56, 4), Size = new Size(180, 23) };
+        // Row 1: label + full-width profile list (long profile names fit). Row 2: description + buttons.
+        _cmbProfiles = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Location = new Point(56, 3), Size = new Size(392, 23) };
         _cmbProfiles.SelectedIndexChanged += (_, _) => OnProfileSelected();
 
-        var btnEditProfile = new Button { Text = Loc.Pick("Editar", "Edit"), Location = new Point(240, 4), Size = new Size(58, 23), UseVisualStyleBackColor = true };
+        var smallButtonFont = new Font("Segoe UI", 8f);
+        var btnEditProfile = new Button { Text = Loc.Pick("Editar", "Edit"), Location = new Point(228, 25), Size = new Size(60, 22), Font = smallButtonFont, UseVisualStyleBackColor = true };
         btnEditProfile.Click += (_, _) => EditSelectedProfile();
 
-        var btnSaveProfile = new Button { Text = Loc.T("profile_save"), Location = new Point(302, 4), Size = new Size(72, 23), UseVisualStyleBackColor = true };
+        var btnSaveProfile = new Button { Text = Loc.T("profile_save"), Location = new Point(290, 25), Size = new Size(78, 22), Font = smallButtonFont, UseVisualStyleBackColor = true };
         btnSaveProfile.Click += (_, _) => SaveCurrentAsCustomProfile();
 
-        var btnLoadProfile = new Button { Text = Loc.T("profile_import"), Location = new Point(378, 4), Size = new Size(72, 23), UseVisualStyleBackColor = true };
+        var btnLoadProfile = new Button { Text = Loc.T("profile_import"), Location = new Point(370, 25), Size = new Size(78, 22), Font = smallButtonFont, UseVisualStyleBackColor = true };
         btnLoadProfile.Click += (_, _) => ImportProfileFromFile();
 
         _lblProfileDesc = new Label
         {
             Location = new Point(8, 29),
-            Size = new Size(440, 16),
+            Size = new Size(216, 16),
             Font = new Font("Segoe UI", 7.8f),
             ForeColor = Color.FromArgb(80, 92, 110),
             AutoEllipsis = true
         };
         profileBox.Controls.AddRange(new Control[] { lblProf, _cmbProfiles, btnEditProfile, btnSaveProfile, btnLoadProfile, _lblProfileDesc });
+        // Long descriptions are cut with "…": show the full text on hover.
+        _lblProfileDesc.TextChanged += (_, _) => btnTip.SetToolTip(_lblProfileDesc, _lblProfileDesc.Text);
+        _lblBtStatus.TextChanged += (_, _) => btnTip.SetToolTip(_lblBtStatus, _lblBtStatus.Text);
 
         // Connected controllers group
         var conCntrls = new GroupBox
@@ -306,13 +311,13 @@ public partial class MainForm : Form
         btn_open3rdP = new Button { Location = new Point(248, 256), Size = new Size(74, 26), Text = Loc.T("add_controllers"), UseVisualStyleBackColor = true };
         btn_open3rdP.Click += (_, _) => new _3rdPartyControllers().ShowDialog(this);
 
-        btn_hidhide = new Button { Location = new Point(326, 256), Size = new Size(56, 26), Text = Loc.T("hidhide_btn"), UseVisualStyleBackColor = true };
+        btn_hidhide = new Button { Location = new Point(326, 256), Size = new Size(62, 26), Text = Loc.T("hidhide_btn"), UseVisualStyleBackColor = true };
         btn_hidhide.Click += (_, _) => HidHideHelper.LaunchGuiOrDownloadPage();
 
         btn_powerOffAll = new Button
         {
-            Location = new Point(386, 256),
-            Size = new Size(82, 26),
+            Location = new Point(392, 256),
+            Size = new Size(76, 26),
             Text = Loc.T("poweroff_all"),
             BackColor = Color.FromArgb(195, 55, 55),
             ForeColor = Color.White,
@@ -406,10 +411,12 @@ public partial class MainForm : Form
         {
             Location = new Point(12, 440),
             AutoSize = true,
-            Text = Loc.Pick("Arrancar com o Windows (na bandeja)", "Start with Windows (in tray)"),
+            Text = Loc.Pick("Arrancar com o Windows", "Start with Windows"),
             Checked = StartupManager.IsEnabled(),
             UseVisualStyleBackColor = true
         };
+        btnTip.SetToolTip(_startWithWindowsBox, Loc.Pick("Abre o BetterJoy minimizado na bandeja quando o Windows arranca.",
+            "Opens BetterJoy minimized to the tray when Windows starts."));
         _startWithWindowsBox.CheckedChanged += (_, _) =>
         {
             string err = StartupManager.SetEnabled(_startWithWindowsBox.Checked);
@@ -455,17 +462,28 @@ public partial class MainForm : Form
 
         btn_clearLog = new Button
         {
-            Location = new Point(410, 389),
-            Size = new Size(58, 23),
+            Location = new Point(410, 465),
+            Size = new Size(58, 24),
             Text = Loc.T("clear_log"),
             UseVisualStyleBackColor = true
         };
         btn_clearLog.Click += (_, _) => console.Clear();
 
+        // Option rows below the log: flow layouts size themselves to the text, so longer Portuguese labels
+        // never overlap the next control (the old fixed positions did).
+        FlowLayoutPanel rowScan = MakeOptionRow(390, passiveScanBox, startInTrayBox, _startWithWindowsBox);
+        FlowLayoutPanel rowFeatures = MakeOptionRow(414, _autoProfilesBox, _autoHideBox);
+        FlowLayoutPanel rowChoices = MakeOptionRow(438, lblInact, _cmbInactivity, lblTheme, cmbTheme);
+        FlowLayoutPanel rowMenus = MakeOptionRow(464, btnNotifications, btnBackup);
+        rowMenus.Width = 396; // leave room for the "Clear" button on the right of this row
+        _cmbInactivity.Width = 84;
+        cmbTheme.Width = 150;
+        lblTheme.Margin = new Padding(14, 6, 2, 0);
+
         foldLbl = new Label
         {
             Location = new Point(474, 8),
-            Size = new Size(18, 504),
+            Size = new Size(18, 508),
             Text = ">",
             TextAlign = ContentAlignment.MiddleCenter,
             BackColor = Color.FromArgb(234, 240, 248),
@@ -553,8 +571,8 @@ public partial class MainForm : Form
         Controls.AddRange(new Control[]
         {
             statusBar, profileBox, conCntrls, btn_bluetooth, AutoCalibrate, btn_reassign_open,
-            btn_open3rdP, btn_hidhide, btn_powerOffAll, console, passiveScanBox, startInTrayBox,
-            _autoProfilesBox, _autoHideBox, _startWithWindowsBox, btnNotifications, btnBackup, lblTheme, cmbTheme, lblInact, _cmbInactivity, btn_clearLog, foldLbl, rightPanel,
+            btn_open3rdP, btn_hidhide, btn_powerOffAll, console,
+            rowScan, rowFeatures, rowChoices, rowMenus, btn_clearLog, foldLbl, rightPanel,
             BuildOtherPadsLabel()
         });
 
@@ -1002,6 +1020,34 @@ public partial class MainForm : Form
                 item.SetHomeLight(homeLight);
             }
         }
+    }
+
+    /// <summary>
+    /// One row of options under the log. Controls keep their own size; labels and check boxes get a top margin
+    /// so their text lines up with the combo boxes and buttons in the same row.
+    /// </summary>
+    private static FlowLayoutPanel MakeOptionRow(int y, params Control[] controls)
+    {
+        var row = new FlowLayoutPanel
+        {
+            Location = new Point(9, y),
+            Size = new Size(462, 26),
+            WrapContents = false,
+            Margin = Padding.Empty,
+            Padding = Padding.Empty,
+            BackColor = Color.Transparent
+        };
+        foreach (Control c in controls)
+        {
+            c.Margin = c switch
+            {
+                Label => new Padding(3, 6, 2, 0),
+                CheckBox => new Padding(3, 4, 10, 0),
+                _ => new Padding(3, 1, 3, 0)
+            };
+            row.Controls.Add(c);
+        }
+        return row;
     }
 
     private const int WM_DEVICECHANGE = 0x0219;

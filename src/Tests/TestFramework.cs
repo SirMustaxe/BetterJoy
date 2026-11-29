@@ -62,8 +62,10 @@ public static class Assert
 
 internal static class TestRunner
 {
+    [STAThread]
     private static int Main(string[] args)
     {
+        if (args.Length == 2 && args[0] == "--snapshots") return FormSnapshots.Run(args[1]);
         string filter = args.Length > 0 ? args[0] : null;
         var tests = typeof(TestRunner).Assembly.GetTypes()
             .SelectMany(t => t.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.Instance | BindingFlags.DeclaredOnly))
