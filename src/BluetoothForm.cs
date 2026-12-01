@@ -345,6 +345,13 @@ public class BluetoothForm : Form
     {
         BluetoothDeviceEntry sel = SelectedDevice;
         if (sel == null || _busy) return;
+        if (!Confirm.Ask(this,
+                Loc.Pick($"Remover {sel.Name}?", $"Remove {sel.Name}?"),
+                Loc.Pick("O emparelhamento é apagado do Windows. Para voltar a usar o comando por Bluetooth, " +
+                         "terá de o emparelhar de novo (botão Sync).",
+                    "The pairing is deleted from Windows. To use the controller over Bluetooth again " +
+                    "you will have to pair it again (Sync button)."),
+                Loc.Pick("Remover", "Remove"))) return;
 
         SetBusy(true, Loc.Pick($"A remover {sel.Name}...", $"Removing {sel.Name}..."));
         try

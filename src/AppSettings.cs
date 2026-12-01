@@ -79,6 +79,8 @@ public static class AppSettings
         ("PlayStationVirtualXbox", "false"),
         ("XboxBatteryMonitor", "true"),
         ("CheckForUpdates", "true"),
+        ("CloseButtonAction", "ask"),
+        ("ConfirmPowerOff", "true"),
         ("NotifyUpdates", "true"),
         ("UpdateRepository", "SirMustaxe/BetterJoy"),
         ("DebugType", "0")

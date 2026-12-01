@@ -159,7 +159,7 @@ public partial class MainForm
             offBtn.FlatAppearance.BorderColor = Color.FromArgb(225, 190, 190);
             offBtn.Click += (_, _) =>
             {
-                if (_conButtons[slotIdx].Tag is Joycon jc)
+                if (_conButtons[slotIdx].Tag is Joycon jc && Confirm.PowerOff(this, jc.DisplayName))
                 {
                     jc.PowerOff();
                     Program.mgr?.TriggerCleanUp();
@@ -211,7 +211,8 @@ public partial class MainForm
         var miPowerOff = new ToolStripMenuItem(Loc.T("ctx_poweroff"));
         miPowerOff.Click += (_, _) =>
         {
-            _contextTarget?.PowerOff();
+            if (_contextTarget == null || !Confirm.PowerOff(this, _contextTarget.DisplayName)) return;
+            _contextTarget.PowerOff();
             Program.mgr?.TriggerCleanUp();
         };
 
@@ -263,7 +264,7 @@ public partial class MainForm
             Font = new Font("Segoe UI", 8f, FontStyle.Bold)
         };
         btn_powerOffAll.FlatAppearance.BorderSize = 0;
-        btn_powerOffAll.Click += (_, _) => Program.mgr?.PowerOffAll();
+        btn_powerOffAll.Click += (_, _) => PowerOffAllWithConfirmation();
     }
 
     /// <summary>Log box and the option rows below it (scan, features, auto power-off/theme, menus, Clear).</summary>
@@ -490,10 +491,12 @@ public partial class MainForm
         // Tray icon
         var contextMenu = new ContextMenuStrip();
         var powerOffTrayItem = new ToolStripMenuItem(Loc.T("poweroff_all"));
-        powerOffTrayItem.Click += (_, _) => Program.mgr?.PowerOffAll();
+        powerOffTrayItem.Click += (_, _) => PowerOffAllWithConfirmation();
         var exitItem = new ToolStripMenuItem(Loc.T("exit"));
         exitItem.Click += (_, _) =>
         {
+            if (!ConfirmExitFromTray()) return;
+            _exitConfirmed = true;
             try
             {
                 Program.Stop();

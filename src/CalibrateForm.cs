@@ -60,6 +60,11 @@ public class CalibrateForm : Form
         _btnResetFactory.Click += (_, _) =>
         {
             if (_target == null) return;
+            if (!Confirm.Ask(this,
+                    Loc.Pick("Repor a calibração de fábrica?", "Reset to factory calibration?"),
+                    Loc.Pick("A calibração que fez para este comando (centros, alcance e giroscópio) é apagada.",
+                        "The calibration you made for this controller (centres, range and gyro) is deleted."),
+                    Loc.Pick("Repor", "Reset"))) return;
             _target.ResetCalibrationToFactory();
             LoadSelectedController();
             _lblStatus.Text = Loc.Pick("Calibração reposta para valores de fábrica (SPI).", "Calibration reset to factory values (SPI).");

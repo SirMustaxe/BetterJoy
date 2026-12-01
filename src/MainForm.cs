@@ -404,6 +404,11 @@ public partial class MainForm : Form
 
     private void MainForm_FormClosing(object sender, FormClosingEventArgs e)
     {
+        if (!ConfirmCloseFromWindow(e))
+        {
+            e.Cancel = true;
+            return;
+        }
         try
         {
             _autoProfiles?.Dispose();

@@ -56,6 +56,7 @@ public partial class MainForm
 
         if (Elevation.TryRestartAsAdministrator(out string error))
         {
+            _exitConfirmed = true;
             Program.Stop();
             Close();
             Environment.Exit(0);
@@ -141,6 +142,13 @@ public partial class MainForm
             $"Check for updates now (version {UpdateChecker.CurrentVersion})"));
         checkNow.Click += async (_, _) => await CheckForUpdatesAsync(manual: true);
         menu.Items.Add(checkNow);
+
+        menu.Items.Add(new ToolStripSeparator());
+        menu.Items.Add(BuildConfirmationsMenu());
+        ToolStripMenuItem powerOffConfirm = BuildPowerOffConfirmItem();
+        menu.Items.Add(powerOffConfirm);
+        // "Don't ask again" in a dialog changes the setting: keep the tick in sync each time the menu opens.
+        menu.Opening += (_, _) => powerOffConfirm.Checked = AppSettings.GetBool(Confirm.PowerOffKey, true);
 
         menu.Items.Add(new ToolStripSeparator());
         var test = new ToolStripMenuItem(Loc.Pick("Testar notificação", "Test notification"));
