@@ -826,7 +826,18 @@ exit 2";
         return clean.Length == 0 ? "PowerShell error (no details)." : clean;
     }
 
-    public static (bool Success, string Message) ReconnectHidService(ulong address)
+    private const int HidCycleDelayMs = 350;
+    private const int DisconnectHoldMs = 2000;
+
+    public static (bool Success, string Message) ReconnectHidService(ulong address) => CycleHidService(address, HidCycleDelayMs);
+
+    /// <summary>
+    /// Drops the Bluetooth HID link so the controller powers itself off (PlayStation pads have no power-off command),
+    /// then re-enables the service after <see cref="DisconnectHoldMs"/> so the controller reconnects with its PS button.
+    /// </summary>
+    public static (bool Success, string Message) DisconnectHid(ulong address) => CycleHidService(address, DisconnectHoldMs);
+
+    private static (bool Success, string Message) CycleHidService(ulong address, int offDelayMs)
     {
         IntPtr hRadio = OpenPrimaryRadio(out _);
         if (hRadio == IntPtr.Zero)
@@ -849,7 +860,7 @@ exit 2";
 
             Guid hidGuid = HumanInterfaceDeviceServiceClassUuid;
             BluetoothSetServiceState(hRadio, ref devInfo, ref hidGuid, BLUETOOTH_SERVICE_DISABLE);
-            System.Threading.Thread.Sleep(350);
+            System.Threading.Thread.Sleep(offDelayMs);
             uint enableErr = BluetoothSetServiceState(hRadio, ref devInfo, ref hidGuid, BLUETOOTH_SERVICE_ENABLE);
             if (enableErr != 0)
             {

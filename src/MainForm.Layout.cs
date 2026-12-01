@@ -401,6 +401,7 @@ public partial class MainForm
             int mins = _cmbInactivity.SelectedIndex switch { 1 => 5, 2 => 10, 3 => 15, 4 => 30, _ => -1 };
             AppSettings.SetAndSave("PowerOffInactivity", mins.ToString());
             Program.mgr?.SetInactivityTimeoutAll(mins);
+            Program.sony?.SetInactivityTimeoutAll(mins);
         };
 
         btn_clearLog = new Button

@@ -104,7 +104,8 @@ public partial class Joycon
     private readonly bool isBluetooth;
     private Joycon _other;
     public bool active_gyro;
-    private long inactivity = Stopwatch.GetTimestamp();
+    // Auto power-off: buttons and real stick movement count as activity (see InactivityTracker).
+    private readonly InactivityTracker _inactivity = new(DateTime.UtcNow);
     public bool send = true;
     public DebugType debug_type = (DebugType)AppSettings.GetInt("DebugType", 0);
     public bool isLeft;
@@ -951,6 +952,10 @@ public partial class Joycon
                 stick = otherStick;
                 other.otherStick = stick2;
             }
+
+            float[] s1 = stick ?? new float[2];
+            float[] s2 = stick2 ?? new float[2];
+            _inactivity.ObserveSticks(s1[0], s1[1], s2[0], s2[1], DateTime.UtcNow);
         }
 
         lock (buttons)

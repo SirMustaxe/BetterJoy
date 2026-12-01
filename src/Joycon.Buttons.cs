@@ -175,11 +175,16 @@ public partial class Joycon
             lastDoubleClick = buttons_down_timestamp[10];
         }
 
-        if (PowerOffInactivityMins > 0 && (now - inactivity) / (double)Stopwatch.Frequency > PowerOffInactivityMins * 60.0)
+        switch (_inactivity.Evaluate(DateTime.UtcNow, (int)PowerOffInactivityMins))
         {
-            if (other != null && other != this) other.PowerOff();
-            PowerOff();
-            return;
+            case InactivityAction.Warn:
+                Notifications.InactivityWarning(DisplayName, () => _inactivity.Touch(DateTime.UtcNow));
+                Notifications.PulseRumble(this, pulses: 1);
+                break;
+            case InactivityAction.PowerOff:
+                if (other != null && other != this) other.PowerOff();
+                PowerOff();
+                return;
         }
 
         DetectShake();
@@ -295,7 +300,7 @@ public partial class Joycon
                     }
                     if (buttons_up[j] || buttons_down[j]) anyChanged = true;
                 }
-                if (anyChanged) inactivity = ts;
+                if (anyChanged) _inactivity.Touch(DateTime.UtcNow);
             }
         }
     }

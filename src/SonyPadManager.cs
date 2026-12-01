@@ -122,6 +122,11 @@ public sealed class SonyPadManager : IDisposable
         lock (_sync) return _openFailedUntil.TryGetValue(path, out long until) && Environment.TickCount64 < until;
     }
 
+    public void SetInactivityTimeoutAll(int minutes)
+    {
+        foreach (SonyController p in Pads) p.SetInactivityTimeout(minutes);
+    }
+
     /// <summary>Battery alerts and history for every PlayStation controller (called every 10 s).</summary>
     public void SampleBatteries()
     {

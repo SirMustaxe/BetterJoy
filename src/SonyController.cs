@@ -25,6 +25,10 @@ public sealed class SonyController : IMotionPad, IDisposable
     private readonly object _writeLock = new();
     private readonly object _stateLock = new();
     private SonyCalibration _calibration = SonyCalibration.Default;
+    private readonly InactivityTracker _inactivity = new(DateTime.UtcNow);
+    private int _inactivityMinutes = AppSettings.GetInt("PowerOffInactivity", -1);
+    private int _lastButtonMask;
+    private int _powerOffRequested;
     private SonyOutputState _output;
     private byte _outputSequence;
     private IntPtr _handle;
@@ -127,6 +131,74 @@ public sealed class SonyController : IMotionPad, IDisposable
         SetRumble(allowed ? e.LargeMotor : (byte)0, allowed ? e.SmallMotor : (byte)0);
     }
 
+    public void SetInactivityTimeout(int minutes) => _inactivityMinutes = minutes;
+
+    /// <summary>
+    /// Auto power-off: buttons and real stick movement count as activity. Only over Bluetooth: a USB controller
+    /// is charging and cannot be turned off from the PC.
+    /// </summary>
+    private void TrackActivity(SonyState s)
+    {
+        DateTime now = DateTime.UtcNow;
+        int mask = ButtonMask(s);
+        if (mask != _lastButtonMask)
+        {
+            _lastButtonMask = mask;
+            _inactivity.Touch(now);
+            Interlocked.Exchange(ref _powerOffRequested, 0);
+        }
+        _inactivity.ObserveSticks(Axis(s.LeftX), Axis(s.LeftY), Axis(s.RightX), Axis(s.RightY), now);
+        if (!IsBluetooth) return;
+
+        switch (_inactivity.Evaluate(now, _inactivityMinutes))
+        {
+            case InactivityAction.Warn:
+                Notifications.InactivityWarning(DisplayName, () => _inactivity.Touch(DateTime.UtcNow));
+                _ = System.Threading.Tasks.Task.Run(async () =>
+                {
+                    SetRumble(180, 0);
+                    await System.Threading.Tasks.Task.Delay(200);
+                    SetRumble(0, 0);
+                });
+                break;
+            case InactivityAction.PowerOff:
+                if (Interlocked.Exchange(ref _powerOffRequested, 1) == 1) break;
+                ulong address = MacToAddress(PadMacAddress);
+                if (address == 0) break;
+                _ = System.Threading.Tasks.Task.Run(() =>
+                {
+                    var (ok, msg) = BluetoothManager.DisconnectHid(address);
+                    Program.mgr?.form?.AppendTextBox(ok
+                        ? Loc.Pick($"{DisplayName} desligado por inatividade.\r\n", $"{DisplayName} powered off after inactivity.\r\n")
+                        : $"{DisplayName}: {msg}\r\n");
+                });
+                break;
+        }
+    }
+
+    private static float Axis(byte v) => (v - 128) / 128f;
+
+    private static int ButtonMask(SonyState s)
+    {
+        bool[] b =
+        {
+            s.Square, s.Cross, s.Circle, s.Triangle, s.L1, s.R1, s.L2Button, s.R2Button,
+            s.Share, s.Options, s.L3, s.R3, s.PS, s.Touchpad, s.Mute
+        };
+        int mask = (int)s.Dpad << 16;
+        for (int i = 0; i < b.Length; i++) if (b[i]) mask |= 1 << i;
+        return mask;
+    }
+
+    private static ulong MacToAddress(System.Net.NetworkInformation.PhysicalAddress mac)
+    {
+        byte[] bytes = mac?.GetAddressBytes();
+        if (bytes == null || bytes.Length != 6) return 0;
+        ulong address = 0;
+        foreach (byte x in bytes) address = (address << 8) | x;
+        return address;
+    }
+
     /// <summary>Sets both motors (0..255). Sends only when the value changes.</summary>
     public void SetRumble(byte strong, byte weak)
     {
@@ -188,6 +260,8 @@ public sealed class SonyController : IMotionPad, IDisposable
             _packets++;
             _timestamp += MicrosecondsPerReport;
         }
+
+        TrackActivity(s);
 
         ControllerProfile profile = ProfileManager.GetProfileFor(Serial);
         if (s.PS && !_prevPs) WindowsActions.Trigger(profile?.HomeMapping);

@@ -188,7 +188,14 @@ public static class Notifications
             Loc.Pick($"A versão {version} está disponível. Clique aqui para a ver.", $"Version {version} is available. Click here to see it."),
             NotifyKind.Info, onClick));
 
-    private static void PulseRumble(Joycon controller, int pulses)
+    /// <summary>Auto power-off is about to happen; clicking the notification keeps the controller on.</summary>
+    public static void InactivityWarning(string name, Action keepOn) =>
+        Raise(ConnectionKey, true, new AppNotification(Loc.Pick("Comando inativo", "Controller idle"),
+            Loc.Pick($"{name} desliga-se dentro de 1 minuto por inatividade. Carregue num botão (ou clique aqui) para continuar.",
+                $"{name} turns off in 1 minute due to inactivity. Press a button (or click here) to keep it on."),
+            NotifyKind.Warning, keepOn));
+
+    public static void PulseRumble(Joycon controller, int pulses)
     {
         if (controller == null) return;
         System.Threading.Tasks.Task.Run(async () =>
