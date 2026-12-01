@@ -17,17 +17,28 @@ Fork of [Davidobot/BetterJoy](https://github.com/Davidobot/BetterJoy), based on 
   (Win+G, Alt+Tab, screenshots, media, volume).
 - **Conflicts**: optional automatic HidHide cloaking of the physical controller; detection of Steam, DS4Windows, reWASD, x360ce…
 - **UI**: light/dark theme, start with Windows (tray), tilt indicator, LED tester and battery runtime estimate.
-  Portuguese/English throughout, following the Windows language.
+  Portuguese/English throughout, following the Windows language. Controller slots show the controller's
+  name and a drawing painted in its real body/button colours (read from the controller's memory).
 - **Notifications**: low/critical battery (with a short rumble on the controller), fully charged,
   controller connected/disconnected/paired, conflicting apps, profile switches — each can be turned off.
 - **Sync-mode detection**: a nearby controller in pairing mode is offered for pairing automatically.
-- **PlayStation & Xbox**: DualSense and DualShock 4 over USB/Bluetooth (gyro to emulators via DSU,
-  battery, PS/Create actions, optional virtual Xbox pad); Xbox controllers are monitored through XInput
-  for battery alerts (no second virtual pad).
+- **PlayStation & Xbox**: DualSense and DualShock 4 over USB/Bluetooth with their own slot (gyro to emulators
+  via DSU using each controller's own IMU calibration, battery, PS/Create actions, light bar and player LEDs).
+  An optional virtual Xbox pad lets games without PlayStation support use them, including rumble on the
+  physical motors. Xbox controllers are monitored through XInput for battery alerts (no second virtual pad).
+- **Auto power-off**: after 5–30 minutes without use (buttons or real stick movement; stick drift does not
+  count), with a warning and a short rumble one minute before. Works for Nintendo controllers and for
+  DualSense/DS4 over Bluetooth.
+- **Safety prompts**: closing the window asks whether to minimise to the tray or exit (warning when controllers
+  are connected); powering controllers off, removing a Bluetooth pairing and resetting calibration ask first.
+  "Remember my choice" / "Don't ask again" options, never blocking Windows shutdown.
+- **Updates**: once a day BetterJoy checks this fork's GitHub releases (anonymous, read-only) and notifies
+  when a newer version is published.
 - **Backup**: export/import every setting, profile and calibration as one `.bjbackup` file.
 - **Diagnostics**: problems that used to be ignored (broken profile JSON, unwritable settings, ViGEm
   failures) are reported in the log and the main window.
-- **Tests**: dependency-free suite in `src/Tests` (55 tests, `src\build.ps1 -Test`).
+- **Tests**: dependency-free suite in `src/Tests` (73 tests, `src\build.ps1 -Test`);
+  `BetterJoy.Tests.exe --snapshots <folder>` renders the dialogs and slot pictures to PNG for layout checks.
 
 **Build** (Windows, .NET 8 SDK; the Windows 10/11 SDK is needed for the pairing helper):
 
