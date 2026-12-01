@@ -30,8 +30,19 @@ public partial class MainForm
             NotifyKind.Warning => ToolTipIcon.Warning,
             _ => ToolTipIcon.Info
         };
+        // Only the latest balloon's action applies (a click on a newer balloon must not run an older action).
+        _balloonClick = n.OnClick;
         notifyIcon.ShowBalloonTip(BalloonTimeoutMs, n.Title, n.Text, icon);
         AppendTextBox($"[{n.Title}] {n.Text}\r\n");
+    }
+
+    private Action _balloonClick;
+
+    private void OnBalloonClicked()
+    {
+        Action action = _balloonClick;
+        _balloonClick = null;
+        action?.Invoke();
     }
 
     /// <summary>HidHide only lets BetterJoy whitelist itself and cloak devices when elevated.</summary>
@@ -64,8 +75,11 @@ public partial class MainForm
             return;
         }
         // In the tray: notify; clicking the notification opens the window and offers pairing.
-        _pendingSync = dev;
-        Notifications.SyncModeController(dev.Name);
+        Notifications.SyncModeController(dev.Name, () =>
+        {
+            ShowFromTray();
+            OfferPairing(dev);
+        });
     }
 
     private async void OfferPairing(BluetoothDeviceEntry dev)
@@ -114,6 +128,21 @@ public partial class MainForm
         };
         sync.CheckedChanged += (_, _) => AppSettings.SetAndSave(SyncModeWatcher.SettingKey, sync.Checked.ToString().ToLowerInvariant());
         menu.Items.Add(sync);
+
+        menu.Items.Add(new ToolStripSeparator());
+        var autoUpdate = new ToolStripMenuItem(Loc.Pick("Verificar novas versões ao arrancar (1x por dia)", "Check for new versions at startup (once a day)"))
+        {
+            CheckOnClick = true,
+            Checked = AppSettings.GetBool(UpdateChecker.EnabledKey, true)
+        };
+        autoUpdate.CheckedChanged += (_, _) => AppSettings.SetAndSave(UpdateChecker.EnabledKey, autoUpdate.Checked.ToString().ToLowerInvariant());
+        menu.Items.Add(autoUpdate);
+        var checkNow = new ToolStripMenuItem(Loc.Pick($"Procurar atualizações agora (versão {UpdateChecker.CurrentVersion})",
+            $"Check for updates now (version {UpdateChecker.CurrentVersion})"));
+        checkNow.Click += async (_, _) => await CheckForUpdatesAsync(manual: true);
+        menu.Items.Add(checkNow);
+
+        menu.Items.Add(new ToolStripSeparator());
         var test = new ToolStripMenuItem(Loc.Pick("Testar notificação", "Test notification"));
         test.Click += (_, _) => ShowNotification(new AppNotification("BetterJoy", Loc.Pick("As notificações estão a funcionar.", "Notifications are working."), NotifyKind.Info));
         menu.Items.Add(test);

@@ -78,6 +78,9 @@ public static class AppSettings
         ("PlayStationSupport", "true"),
         ("PlayStationVirtualXbox", "false"),
         ("XboxBatteryMonitor", "true"),
+        ("CheckForUpdates", "true"),
+        ("NotifyUpdates", "true"),
+        ("UpdateRepository", "SirMustaxe/BetterJoy"),
         ("DebugType", "0")
     };
 

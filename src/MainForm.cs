@@ -52,7 +52,6 @@ public partial class MainForm : Form
     private const int StatusRefreshMs = 10000;
     private readonly HashSet<string> _knownConflicts = new(StringComparer.OrdinalIgnoreCase);
     private SyncModeWatcher _syncWatcher;
-    private BluetoothDeviceEntry _pendingSync;
     private Label _lblProfileDesc;
     private ComboBox _cmbInactivity;
 
@@ -381,14 +380,8 @@ public partial class MainForm : Form
 
         _syncWatcher = new SyncModeWatcher();
         _syncWatcher.ControllerFound += dev => BeginInvoke(new Action(() => OnSyncModeController(dev)));
-        notifyIcon.BalloonTipClicked += (_, _) =>
-        {
-            if (_pendingSync == null) return;
-            BluetoothDeviceEntry dev = _pendingSync;
-            _pendingSync = null;
-            ShowFromTray();
-            OfferPairing(dev);
-        };
+        notifyIcon.BalloonTipClicked += (_, _) => OnBalloonClicked();
+        StartUpdateCheck();
 
         // Conflicting apps (Steam, DS4Windows...) can start at any time: re-check the status bar periodically.
         _statusTimer = new System.Windows.Forms.Timer { Interval = StatusRefreshMs };

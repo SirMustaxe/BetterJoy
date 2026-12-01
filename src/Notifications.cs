@@ -11,7 +11,8 @@ public enum NotifyKind
 }
 
 /// <summary>A notification ready to show (title + text + severity).</summary>
-public sealed record AppNotification(string Title, string Text, NotifyKind Kind);
+/// <summary>A notification ready to show; <paramref name="OnClick"/> runs if the user clicks it.</summary>
+public sealed record AppNotification(string Title, string Text, NotifyKind Kind, Action OnClick = null);
 
 /// <summary>Battery state of one controller as seen by <see cref="BatteryAlertPolicy"/>.</summary>
 public enum BatteryAlert
@@ -175,9 +176,17 @@ public static class Notifications
         Raise(ProfileKey, false, new AppNotification(Loc.Pick("Perfil alterado", "Profile changed"),
             string.IsNullOrEmpty(controllerName) ? profileName : $"{controllerName}: {profileName}", NotifyKind.Info));
 
-    public static void SyncModeController(string name) =>
+    public static void SyncModeController(string name, Action onClick) =>
         Raise(ConnectionKey, true, new AppNotification(Loc.Pick("Comando em modo Sync", "Controller in Sync mode"),
-            Loc.Pick($"{name} está pronto a emparelhar. Clique aqui para o adicionar.", $"{name} is ready to pair. Click here to add it."), NotifyKind.Info));
+            Loc.Pick($"{name} está pronto a emparelhar. Clique aqui para o adicionar.", $"{name} is ready to pair. Click here to add it."),
+            NotifyKind.Info, onClick));
+
+    public const string UpdatesKey = "NotifyUpdates";
+
+    public static void UpdateAvailable(string version, Action onClick) =>
+        Raise(UpdatesKey, true, new AppNotification(Loc.Pick("Nova versão do BetterJoy", "New BetterJoy version"),
+            Loc.Pick($"A versão {version} está disponível. Clique aqui para a ver.", $"Version {version} is available. Click here to see it."),
+            NotifyKind.Info, onClick));
 
     private static void PulseRumble(Joycon controller, int pulses)
     {
