@@ -25,7 +25,40 @@ internal static class FormSnapshots
         Save(new ProfileEditorForm(null), outDir, "profile_editor_new.png");
         Save(new BluetoothForm(), outDir, "bluetooth.png");
         Save(new CalibrateForm(), outDir, "calibrate.png");
+        SaveSlotSheet(outDir);
         return 0;
+    }
+
+    /// <summary>Every slot picture side by side, on the slot's real size and colours (incl. real SPI colours).</summary>
+    private static void SaveSlotSheet(string dir)
+    {
+        (SlotArtKind Kind, Color Body, Color Buttons)[] samples =
+        {
+            (SlotArtKind.ProController, Color.Empty, Color.Empty),
+            (SlotArtKind.ProController, Color.FromArgb(0x32, 0x32, 0x32), Color.FromArgb(0xFF, 0xFF, 0xFF)), // standard Pro
+            (SlotArtKind.JoyConLeft, Color.FromArgb(0x0A, 0xB9, 0xE6), Color.FromArgb(0x00, 0x1E, 0x1E)),    // neon blue
+            (SlotArtKind.JoyConRight, Color.FromArgb(0xFF, 0x3C, 0x28), Color.FromArgb(0x1E, 0x0A, 0x0A)),   // neon red
+            (SlotArtKind.JoyConPairLeft, Color.FromArgb(0x0A, 0xB9, 0xE6), Color.FromArgb(0x00, 0x1E, 0x1E)),
+            (SlotArtKind.Snes, Color.Empty, Color.Empty),
+            (SlotArtKind.DualSense, Color.Empty, Color.Empty),
+            (SlotArtKind.DualShock4, Color.Empty, Color.Empty),
+        };
+        const int slotW = 204, slotH = 124, pad = 8; // native resolution of the slot pictures
+        using var sheet = new Bitmap(pad + samples.Length * (slotW + pad), slotH + 2 * pad);
+        using (Graphics g = Graphics.FromImage(sheet))
+        {
+            g.Clear(Color.FromArgb(214, 245, 222)); // "connected" slot colour
+            g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+            for (int i = 0; i < samples.Length; i++)
+            {
+                Bitmap art = ControllerSlotArt.Render(samples[i].Kind, samples[i].Body, samples[i].Buttons);
+                var dest = new Rectangle(pad + i * (slotW + pad), pad, slotW, slotH);
+                g.DrawImage(art, dest);
+                g.DrawRectangle(Pens.Silver, dest);
+            }
+        }
+        sheet.Save(Path.Combine(dir, "slot_sheet.png"), ImageFormat.Png);
+        Console.WriteLine($"slot_sheet.png: {samples.Length} slots");
     }
 
     /// <summary>Lists visible controls that stick out of their parent's client area (clipped on screen).</summary>

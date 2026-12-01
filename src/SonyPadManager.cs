@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices;
@@ -62,6 +62,7 @@ public sealed class SonyPadManager : IDisposable
         foreach (SonyController p in dropped)
         {
             p.Dispose();
+            Program.mgr?.form?.ClearSonySlot(p);
             Program.mgr?.form?.AppendTextBox(Loc.Pick($"{p.DisplayName} desligado.\r\n", $"{p.DisplayName} disconnected.\r\n"));
             Notifications.ControllerDisconnected(p.DisplayName);
         }
@@ -102,6 +103,7 @@ public sealed class SonyPadManager : IDisposable
                     : Loc.Pick("giroscópio com escala de fábrica", "gyro at factory scale");
                 Program.mgr?.form?.AppendTextBox(Loc.Pick($"{pad.DisplayName} ligado ({gyro}).\r\n", $"{pad.DisplayName} connected ({gyro}).\r\n"));
                 Notifications.ControllerConnected(pad.DisplayName, pad.IsBluetooth ? "Bluetooth" : "USB");
+                Program.mgr?.form?.AssignSonySlot(pad);
             }
         }
         finally

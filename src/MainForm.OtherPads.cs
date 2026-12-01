@@ -59,24 +59,101 @@ public partial class MainForm
     private void SampleOtherPads()
     {
         Program.sony?.SampleBatteries();
+        if (Program.sony != null)
+        {
+            foreach (SonyController pad in Program.sony.Pads) UpdateSonyCard(pad);
+        }
         RefreshOtherPads(XboxMonitor.SampleBatteries());
+    }
+
+    /// <summary>Puts a PlayStation controller in the first free slot (picture, battery badge, Locate).</summary>
+    public void AssignSonySlot(SonyController pad)
+    {
+        if (IsDisposed || !IsHandleCreated) return;
+        if (InvokeRequired)
+        {
+            BeginInvoke(new System.Action(() => AssignSonySlot(pad)));
+            return;
+        }
+        for (int i = 0; i < con.Count; i++)
+        {
+            Button b = con[i];
+            if (b.Enabled) continue;
+            b.Tag = pad;
+            b.Enabled = true;
+            _infoButtons[i].Enabled = false; // controller info / power off are Nintendo-specific
+            _offButtons[i].Enabled = false;
+            loc[i].Tag = b;
+            b.BackgroundImage = ControllerSlotArt.For(pad);
+            UpdateSonyCard(pad);
+            break;
+        }
+        RefreshOtherPads(System.Array.Empty<XboxPadStatus>());
+    }
+
+    public void ClearSonySlot(SonyController pad)
+    {
+        if (IsDisposed || !IsHandleCreated) return;
+        if (InvokeRequired)
+        {
+            BeginInvoke(new System.Action(() => ClearSonySlot(pad)));
+            return;
+        }
+        for (int i = 0; i < con.Count; i++)
+        {
+            Button b = con[i];
+            if (b.Tag != pad) continue;
+            b.Tag = null;
+            b.Enabled = false;
+            b.BackColor = Color.White;
+            b.BackgroundImage = Properties.Resources.cross;
+            statusBadges[i].Text = "--";
+            statusBadges[i].ForeColor = Color.FromArgb(110, 120, 135);
+            statusBadges[i].BackColor = Color.FromArgb(236, 240, 245);
+            btnTip.SetToolTip(b, Loc.T("con_tooltip"));
+            break;
+        }
+    }
+
+    private void UpdateSonyCard(SonyController pad)
+    {
+        for (int i = 0; i < con.Count; i++)
+        {
+            Button b = con[i];
+            if (b.Tag != pad) continue;
+            int percent = pad.BatteryPercent;
+            b.BackColor = percent switch
+            {
+                < 0 => Color.White,
+                <= 10 => Color.FromArgb(255, 214, 214),
+                <= 25 => Color.FromArgb(255, 232, 198),
+                <= 50 => Color.FromArgb(248, 246, 206),
+                _ => Color.FromArgb(214, 245, 222)
+            };
+            string transport = pad.IsBluetooth ? "BT" : "USB";
+            string battery = percent < 0 ? "..." : $"{(pad.Charging ? "⚡" : "")}{percent}%";
+            statusBadges[i].Text = $"{transport} • {battery}";
+            statusBadges[i].ForeColor = Color.White;
+            statusBadges[i].BackColor = pad.IsBluetooth ? Color.FromArgb(0, 110, 210) : Color.FromArgb(34, 139, 74);
+            string gyro = pad.HasCalibration ? Loc.Pick("giroscópio calibrado", "gyro calibrated") : Loc.Pick("giroscópio: escala de fábrica", "gyro: factory scale");
+            btnTip.SetToolTip(b, $"{pad.DisplayName}\r\n{transport} • {battery}\r\n{gyro}\r\nDSU: {pad.PadId + 1}");
+            break;
+        }
     }
 
     private void RefreshOtherPads(IReadOnlyList<XboxPadStatus> xbox)
     {
         if (_lblOtherPads == null) return;
+        // PlayStation controllers have their own slot above; this line lists the Xbox pads BetterJoy only monitors.
+        // Wired entries are skipped: BetterJoy's own virtual Xbox pads show up in XInput as wired controllers
+        // (indistinguishable from a real wired pad), and a wired pad has no battery to watch anyway.
         var parts = new List<string>();
-        if (Program.sony != null)
+        foreach (XboxPadStatus x in xbox)
         {
-            foreach (SonyController p in Program.sony.Pads)
-            {
-                string battery = p.BatteryPercent < 0 ? "?" : $"{p.BatteryPercent}%{(p.Charging ? " ⚡" : "")}";
-                parts.Add($"{p.DisplayName} {battery}");
-            }
+            if (x.Wireless) parts.Add($"{x.DisplayName} ({x.BatteryText})");
         }
-        foreach (XboxPadStatus x in xbox) parts.Add($"{x.DisplayName} ({x.BatteryText})");
 
-        _lblOtherPads.Text = Loc.Pick("Outros comandos: ", "Other controllers: ") +
-            (parts.Count == 0 ? Loc.Pick("nenhum (DualSense, DS4, Xbox)", "none (DualSense, DS4, Xbox)") : string.Join(" · ", parts));
+        _lblOtherPads.Text = Loc.Pick("Comandos Xbox sem fio: ", "Wireless Xbox controllers: ") +
+            (parts.Count == 0 ? Loc.Pick("nenhum  ·  opções PlayStation/Xbox ▾", "none  ·  PlayStation/Xbox options ▾") : string.Join(" · ", parts));
     }
 }

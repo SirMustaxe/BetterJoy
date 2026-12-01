@@ -240,14 +240,7 @@ public partial class MainForm : Form
                 b.Enabled = true;
                 _infoButtons[i].Enabled = true;
                 _offButtons[i].Enabled = true;
-                b.BackgroundImage = prodId switch
-                {
-                    0x2006 => Resources.jc_left_s,
-                    0x2007 => Resources.jc_right_s,
-                    0x2009 => Resources.pro,
-                    0x2017 => Resources.snes,
-                    _ => Resources.pro
-                };
+                b.BackgroundImage = ControllerSlotArt.For(joycon);
                 loc[i].Tag = b;
                 UpdateControllerCard(joycon);
                 break;
@@ -298,12 +291,8 @@ public partial class MainForm : Form
             Button b = con[i];
             if (b.Tag != joycon) continue;
 
-            if (!joycon.isPro && !joycon.isSnes)
-            {
-                b.BackgroundImage = joycon.other != null
-                    ? (joycon.isLeft ? Resources.jc_left : Resources.jc_right)
-                    : (joycon.isLeft ? Resources.jc_left_s : Resources.jc_right_s);
-            }
+            // Name + drawing in the controller's own colours (known once its SPI memory has been read).
+            b.BackgroundImage = ControllerSlotArt.For(joycon);
 
             b.BackColor = joycon.battery switch
             {
@@ -452,6 +441,12 @@ public partial class MainForm : Form
             jc.SetRumble(160f, 320f, 1f);
             await Task.Delay(300);
             jc.SetRumble(160f, 320f, 0f);
+        }
+        else if (sender is Button sbtn && sbtn.Tag is Button sonySlot && sonySlot.Tag is SonyController pad)
+        {
+            pad.SetRumble(200, 120);
+            await Task.Delay(300);
+            pad.SetRumble(0, 0);
         }
     }
 
