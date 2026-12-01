@@ -3,6 +3,18 @@
 ###############################################################################
 * text=auto
 
+# Windows project: check out source, scripts and project files with CRLF on every clone,
+# whatever the local core.autocrlf setting (the repository itself stores LF).
+*.cs       text eol=crlf
+*.csproj   text eol=crlf
+*.sln      text eol=crlf
+*.ps1      text eol=crlf
+*.config   text eol=crlf
+*.json     text eol=crlf
+*.md       text eol=crlf
+*.txt      text eol=crlf
+*.manifest text eol=crlf
+
 ###############################################################################
 # Set default behavior for command prompt diff.
 #
