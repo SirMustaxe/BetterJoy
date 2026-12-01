@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Net.NetworkInformation;
 using System.Numerics;
 using System.Threading;
@@ -10,6 +10,8 @@ namespace BetterJoyForCemu;
 /// A DualShock 4 or DualSense read directly over HID. Feeds the DSU motion server (gyro for Cemu, Yuzu, Ryujinx,
 /// Dolphin...), battery alerts, the active profile's Windows actions on PS (Home action) and Create/Share
 /// (Capture action), and optionally a virtual Xbox 360 pad for games without PlayStation support.
+/// Uses the controller's own IMU calibration, sets the light bar / player LEDs by slot, and forwards game rumble
+/// from the virtual Xbox pad to the physical motors.
 /// </summary>
 public sealed class SonyController : IMotionPad, IDisposable
 {
@@ -18,8 +20,13 @@ public sealed class SonyController : IMotionPad, IDisposable
     private const int DropAfterFailures = 30; // ~3 s of failed reads
     private const ulong MicrosecondsPerReport = 4000;
 
-    private readonly object _hidLock = new();
+    // Reads run on the poll thread without a lock (hidapi allows a concurrent write on Windows); _writeLock
+    // serialises writes and guards closing the handle, so rumble is not delayed by the 100 ms read timeout.
+    private readonly object _writeLock = new();
     private readonly object _stateLock = new();
+    private SonyCalibration _calibration = SonyCalibration.Default;
+    private SonyOutputState _output;
+    private byte _outputSequence;
     private IntPtr _handle;
     private Thread _thread;
     private volatile bool _running;
@@ -60,14 +67,21 @@ public sealed class SonyController : IMotionPad, IDisposable
         PadMacAddress = ParseMac(Serial);
     }
 
+    /// <summary>True when the controller's own IMU calibration is in use (false = factory scale).</summary>
+    public bool HasCalibration => !_calibration.IsDefault;
+
     public void Start(bool virtualXbox)
     {
-        if (IsBluetooth) EnableFullReports();
+        ReadCalibration();
+        var (red, green, blue) = SonyOutputReport.PlayerColor(PadId + 1);
+        _output = new SonyOutputState(0, 0, red, green, blue, PadId + 1);
+        SendOutput();
         if (virtualXbox && Program.emClient != null)
         {
             try
             {
                 _virtualXbox = new OutputControllerXbox360();
+                _virtualXbox.FeedbackReceived += OnVirtualPadRumble;
                 _virtualXbox.Connect();
             }
             catch (Exception ex)
@@ -81,17 +95,58 @@ public sealed class SonyController : IMotionPad, IDisposable
         _thread.Start();
     }
 
-    /// <summary>Bluetooth controllers send reduced reports until a calibration feature report is read.</summary>
-    private void EnableFullReports()
+    /// <summary>
+    /// Reads the IMU calibration feature report. Over Bluetooth this read is also what switches the controller
+    /// from the reduced report (no motion) to the full one.
+    /// </summary>
+    private void ReadCalibration()
     {
-        var buf = new byte[SonyReportParser.FullReportFeatureLength(Model)];
-        buf[0] = SonyReportParser.FullReportFeatureId(Model);
-        lock (_hidLock)
+        var (id, length) = SonyCalibration.FeatureReport(Model, IsBluetooth);
+        var buf = new byte[length];
+        buf[0] = id;
+        int read;
+        lock (_writeLock)
         {
             if (_handle == IntPtr.Zero) return;
-            if (HIDapi.hid_get_feature_report(_handle, buf, new UIntPtr((uint)buf.Length)) < 0)
+            read = HIDapi.hid_get_feature_report(_handle, buf, new UIntPtr((uint)buf.Length));
+        }
+        SonyCalibration cal = read > 0 ? SonyCalibration.Parse(Model, IsBluetooth, buf) : null;
+        if (cal != null)
+        {
+            _calibration = cal;
+            return;
+        }
+        AppLog.Warn("Sony", Loc.Pick($"{DisplayName}: calibração do giroscópio indisponível; a usar a escala de fábrica",
+            $"{DisplayName}: gyro calibration unavailable; using the factory scale"), toUi: false);
+    }
+
+    /// <summary>Game rumble sent to the virtual Xbox pad goes to the physical motors (if the profile allows rumble).</summary>
+    private void OnVirtualPadRumble(Nefarius.ViGEm.Client.Targets.Xbox360.Xbox360FeedbackReceivedEventArgs e)
+    {
+        bool allowed = ProfileManager.GetProfileFor(Serial)?.EnableRumble ?? true;
+        SetRumble(allowed ? e.LargeMotor : (byte)0, allowed ? e.SmallMotor : (byte)0);
+    }
+
+    /// <summary>Sets both motors (0..255). Sends only when the value changes.</summary>
+    public void SetRumble(byte strong, byte weak)
+    {
+        lock (_writeLock)
+        {
+            if (_output.StrongMotor == strong && _output.WeakMotor == weak) return;
+            _output = _output with { StrongMotor = strong, WeakMotor = weak };
+        }
+        SendOutput();
+    }
+
+    private void SendOutput()
+    {
+        lock (_writeLock)
+        {
+            if (_handle == IntPtr.Zero) return;
+            byte[] report = SonyOutputReport.Build(Model, IsBluetooth, _outputSequence++, _output);
+            if (HIDapi.hid_write(_handle, report, new UIntPtr((uint)report.Length)) < 0)
             {
-                AppLog.Warn("Sony", $"{DisplayName}: could not enable full reports (motion data unavailable)", toUi: false);
+                AppLog.Warn("Sony", $"{DisplayName}: output report (rumble/lights) failed", toUi: false);
             }
         }
     }
@@ -100,14 +155,10 @@ public sealed class SonyController : IMotionPad, IDisposable
     {
         var buf = new byte[ReportBufferSize];
         int failures = 0;
-        while (_running)
+        IntPtr handle = _handle;
+        while (_running && handle != IntPtr.Zero)
         {
-            int read;
-            lock (_hidLock)
-            {
-                if (_handle == IntPtr.Zero) break;
-                read = HIDapi.hid_read_timeout(_handle, buf, new UIntPtr((uint)buf.Length), ReadTimeoutMs);
-            }
+            int read = HIDapi.hid_read_timeout(handle, buf, new UIntPtr((uint)buf.Length), ReadTimeoutMs);
             if (read < 0)
             {
                 if (++failures >= DropAfterFailures) break;
@@ -191,8 +242,10 @@ public sealed class SonyController : IMotionPad, IDisposable
     {
         lock (_stateLock)
         {
-            float k = 1f / SonyReportParser.AccelCountsPerG;
-            return new Vector3(_state.AccelZ * k, _state.AccelX * k, -_state.AccelY * k);
+            float x = _calibration.AccelG(0, _state.AccelX);
+            float y = _calibration.AccelG(1, _state.AccelY);
+            float z = _calibration.AccelG(2, _state.AccelZ);
+            return new Vector3(z, x, -y);
         }
     }
 
@@ -200,8 +253,10 @@ public sealed class SonyController : IMotionPad, IDisposable
     {
         lock (_stateLock)
         {
-            float k = 1f / SonyReportParser.GyroCountsPerDps;
-            return new Vector3(_state.GyroZ * k, _state.GyroX * k, _state.GyroY * k);
+            float pitch = _calibration.GyroDps(0, _state.GyroX);
+            float yaw = _calibration.GyroDps(1, _state.GyroY);
+            float roll = _calibration.GyroDps(2, _state.GyroZ);
+            return new Vector3(roll, pitch, yaw);
         }
     }
 
@@ -237,7 +292,8 @@ public sealed class SonyController : IMotionPad, IDisposable
     {
         _running = false;
         _thread?.Join(ReadTimeoutMs * 3);
-        lock (_hidLock)
+        SetRumble(0, 0); // never leave the motors running
+        lock (_writeLock)
         {
             if (_handle != IntPtr.Zero)
             {
@@ -245,6 +301,7 @@ public sealed class SonyController : IMotionPad, IDisposable
                 _handle = IntPtr.Zero;
             }
         }
+        if (_virtualXbox != null) _virtualXbox.FeedbackReceived -= OnVirtualPadRumble;
         _virtualXbox?.Disconnect();
         _virtualXbox = null;
     }

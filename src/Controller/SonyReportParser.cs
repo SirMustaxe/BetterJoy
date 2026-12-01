@@ -32,8 +32,8 @@ public sealed class SonyState
 ///   DualSense: LX LY RX RY L2 R2 counter btn0 btn1 btn2 ... gyro@15 accel@21 ... battery@52
 ///   DualShock4: LX LY RX RY btn0 btn1 btn2(+counter) L2 R2 ... gyro@12 accel@18 ... battery@29
 /// USB input report 0x01 has the block at byte 1. Bluetooth uses report 0x31 (DualSense, block at byte 2) or
-/// 0x11 (DS4, block at byte 3) once a calibration feature report has been read; before that the controller sends
-/// a reduced 0x01 report without motion data.
+/// 0x11 (DS4, block at byte 3) once a calibration feature report has been read (see <see cref="SonyCalibration"/>);
+/// before that the controller sends a reduced 0x01 report without motion data.
 /// </summary>
 public static class SonyReportParser
 {
@@ -57,11 +57,6 @@ public static class SonyReportParser
             _ => null
         };
     }
-
-    /// <summary>Feature report that switches a Bluetooth controller to full reports (calibration data).</summary>
-    public static byte FullReportFeatureId(SonyModel model) => model == SonyModel.DualSense ? (byte)0x05 : (byte)0x02;
-
-    public static int FullReportFeatureLength(SonyModel model) => model == SonyModel.DualSense ? 41 : 37;
 
     /// <summary>Decodes a report; returns null for reports that carry no input state.</summary>
     public static SonyState Parse(SonyModel model, byte[] r, int length)

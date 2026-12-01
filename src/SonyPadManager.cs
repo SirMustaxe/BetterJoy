@@ -97,7 +97,10 @@ public sealed class SonyPadManager : IDisposable
                 pad.Start(AppSettings.GetBool(VirtualXboxKey, false));
                 lock (_sync) _pads.Add(pad);
 
-                Program.mgr?.form?.AppendTextBox(Loc.Pick($"{pad.DisplayName} ligado.\r\n", $"{pad.DisplayName} connected.\r\n"));
+                string gyro = pad.HasCalibration
+                    ? Loc.Pick("giroscópio calibrado", "gyro calibrated")
+                    : Loc.Pick("giroscópio com escala de fábrica", "gyro at factory scale");
+                Program.mgr?.form?.AppendTextBox(Loc.Pick($"{pad.DisplayName} ligado ({gyro}).\r\n", $"{pad.DisplayName} connected ({gyro}).\r\n"));
                 Notifications.ControllerConnected(pad.DisplayName, pad.IsBluetooth ? "Bluetooth" : "USB");
             }
         }

@@ -34,8 +34,8 @@ public partial class MainForm
         {
             (SonyPadManager.EnabledKey, Loc.Pick("Ler comandos PlayStation (DualSense / DS4): giroscópio para emuladores, bateria, perfis",
                 "Read PlayStation controllers (DualSense / DS4): gyro for emulators, battery, profiles"), true),
-            (SonyPadManager.VirtualXboxKey, Loc.Pick("Criar comando Xbox virtual para PlayStation (jogos sem suporte PS; use HidHide)",
-                "Create a virtual Xbox pad for PlayStation (games without PS support; use HidHide)"), false),
+            (SonyPadManager.VirtualXboxKey, Loc.Pick("Criar comando Xbox virtual para PlayStation, com vibração (jogos sem suporte PS; use HidHide)",
+                "Create a virtual Xbox pad for PlayStation, with rumble (games without PS support; use HidHide)"), false),
             (XboxMonitor.EnabledKey, Loc.Pick("Avisos de bateria dos comandos Xbox", "Battery alerts for Xbox controllers"), true),
         };
         foreach (var (key, label, def) in options)
